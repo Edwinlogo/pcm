@@ -12,7 +12,7 @@ function initApp() {
     
     // Mostrar notificación de bienvenida
     setTimeout(() => {
-        showNotification('👋 Bienvenido', 'Dashboard cargado correctamente. Los datos se actualizan automáticamente.');
+        showNotification('👋 Wellcome', 'Dashboard loaded.');
     }, 1000);
 }
 

@@ -9,7 +9,7 @@ function renderPending() {
     container.innerHTML = '';
 
     if (DATA_STATE.filteredPendingData.length === 0) {
-        container.innerHTML = '<div class="no-results">No se encontraron proyectos pendientes</div>';
+        container.innerHTML = '<div class="no-results">No hay proyectos pendientes</div>';
         loadMoreBtn.classList.remove('visible');
         return;
     }
@@ -78,7 +78,7 @@ function createProjectCard(project, badgeText, index) {
     });
 
     const submissionDate = project['Submission Date'] || project['Submission date'] || '';
-    const footerDate = submissionDate ? `<span>📅 ${submissionDate}</span>` : '';
+    const footerDate = submissionDate ? `<span>📨 ${submissionDate}</span>` : '';
     const footerStatus = badgeText === 'Pendiente' ? '⏰ Por estimar' : '✅ Estimado y apostado';
 
     card.innerHTML = `

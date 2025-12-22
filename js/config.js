@@ -5,14 +5,13 @@ const CONFIG = {
     CSV_ESTIMATED: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQLj-BgbhSnjNKbjIpNcuva7T0-8kuFVNpT-SYld80Q8DogUK05dL5ljOOC7FYyUSahsk8AcV3BTYh5/pub?gid=257425403&single=true&output=csv',
     
     // Columnas que contienen enlaces
-    LINK_COLUMNS: ['Draft Plans', 'Plans', 'Takeoffs', 'Pricing s', 'Pricings', 'Proposal'],
+    LINK_COLUMNS: ['Draft Plans', 'Plans', 'Takeoffs', 'Pricings', 'Proposal'],
     
     // Iconos para cada tipo de documento
     ICON_MAP: {
         'Draft Plans': '📋',
         'Plans': '📐',
         'Takeoffs': '📊',
-        'Pricing s': '💰',
         'Pricings': '💰',
         'Proposal': '📄'
     },
