@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,27 +18,26 @@
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
                 <div style="flex: 1; min-width: 250px;">
                     <h1>
-  <img src="https://pcm.dcedwin.com/img/pcm.png" alt="Bid Dashboard" class="title-icon">
-  Bid Dashboard
-</h1>
+                          <img src="https://pcm.dcedwin.com/img/pcm.png" alt="Bid Dashboard" class="title-icon">Bid Dashboard
+                    </h1>
                 </div>
-                <button class="refresh-button" id="refreshBtn">🔄 Actualizar</button>
+                <button class="refresh-button" id="refreshBtn">🔄 Update</button>
             </div>
             <div class="search-container">
                 <input 
                     type="text" 
                     class="search-input" 
                     id="searchInput" 
-                    placeholder="🔍 Buscar proyectos por nombre, contractor, o cualquier campo..."
+                    placeholder="🔍 Search project"
                 >
                 <span class="search-icon">🔍</span>
             </div>
         </div>
 
         <div class="tabs">
-            <button class="tab active" data-tab="pending">⏳ Pendientes de Estimar</button>
+            <button class="tab active" data-tab="pending">⏳ En Estimación</button>
             <button class="tab" data-tab="estimated">✅ Estimados y Apostados</button>
-            <button class="tab" data-tab="analytics">📈 Análisis</button>
+            <button class="tab" data-tab="analytics">📈 Statistics</button>
         </div>
 
         <div id="pending" class="tab-content active">
@@ -55,11 +54,11 @@
             <div class="stats-in-analytics" id="analyticsStats"></div>
             <div class="charts-section">
                 <div class="chart-container">
-                    <div class="chart-title">Top 10 General Contractors</div>
+                    <div class="chart-title">Top 10 - General Contractors</div>
                     <canvas id="topContractorsChart"></canvas>
                 </div>
                 <div class="chart-container">
-                    <div class="chart-title">Proyectos por Mes (Submission Date)</div>
+                    <div class="chart-title">Proyectos Enviados</div>
                     <canvas id="timelineChart"></canvas>
                 </div>
                 <div class="chart-container full-width">
@@ -67,7 +66,7 @@
                     <canvas id="contractorTimelineChart"></canvas>
                 </div>
                 <div class="chart-container full-width">
-                    <div class="chart-title">Mapa de Ubicaciones de Proyectos</div>
+                    <div class="chart-title">Map</div>
                     <div class="map-container">
                         <canvas id="mapCanvas"></canvas>
                     </div>
