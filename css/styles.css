@@ -39,9 +39,8 @@ body {
 }
 
 .title-icon {
-    height: 1.2em;   /* Escala con el tamaño del texto */
-    width: auto;     /* Mantiene proporción */
-    vertical-align: middle;
+    height: 32px;
+    width: auto;
 }
 
 /* Search */
