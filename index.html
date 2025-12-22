@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Proyectos de Construcción</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 250px;">
+                    <h1>📊 Dashboard de Proyectos de Construcción</h1>
+                </div>
+                <button class="refresh-button" id="refreshBtn">🔄 Actualizar</button>
+            </div>
+            <div class="search-container">
+                <input 
+                    type="text" 
+                    class="search-input" 
+                    id="searchInput" 
+                    placeholder="🔍 Buscar proyectos por nombre, contractor, o cualquier campo..."
+                >
+                <span class="search-icon">🔍</span>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="pending">⏳ Pendientes de Estimar</button>
+            <button class="tab" data-tab="estimated">✅ Estimados y Apostados</button>
+            <button class="tab" data-tab="analytics">📈 Análisis</button>
+        </div>
+
+        <div id="pending" class="tab-content active">
+            <div id="pendingContent" class="cards-grid"></div>
+            <button class="load-more-btn" id="loadMorePending">Cargar más proyectos</button>
+        </div>
+
+        <div id="estimated" class="tab-content">
+            <div id="estimatedContent" class="cards-grid"></div>
+            <button class="load-more-btn" id="loadMoreEstimated">Cargar más proyectos</button>
+        </div>
+
+        <div id="analytics" class="tab-content">
+            <div class="stats-in-analytics" id="analyticsStats"></div>
+            <div class="charts-section">
+                <div class="chart-container">
+                    <div class="chart-title">Top 10 General Contractors</div>
+                    <canvas id="topContractorsChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Proyectos por Mes (Submission Date)</div>
+                    <canvas id="timelineChart"></canvas>
+                </div>
+                <div class="chart-container full-width">
+                    <div class="chart-title">Proyectos de GC por Mes</div>
+                    <canvas id="contractorTimelineChart"></canvas>
+                </div>
+                <div class="chart-container full-width">
+                    <div class="chart-title">Mapa de Ubicaciones de Proyectos</div>
+                    <div class="map-container">
+                        <canvas id="mapCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">Cargando datos...</div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
