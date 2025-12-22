@@ -63,10 +63,10 @@ async function loadData() {
             }
         });
 
-        showNotification('✅ Actualizado', 'Los datos se han cargado correctamente');
+        showNotification('✅ Update', 'Los datos se han cargado correctamente');
     } catch (error) {
         console.error('Error al cargar datos:', error);
-        showNotification('❌ Error', 'No se pudieron cargar los datos');
+        showNotification('Error', 'No se pudieron cargar los datos');
     } finally {
         document.getElementById('loading').style.display = 'none';
     }
