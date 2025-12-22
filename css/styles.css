@@ -30,9 +30,18 @@ body {
 }
 
 .header h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     color: #fff;
     font-size: 2em;
     margin-bottom: 15px;
+}
+
+.title-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
 }
 
 /* Search */
