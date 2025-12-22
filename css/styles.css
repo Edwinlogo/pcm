@@ -39,7 +39,7 @@ body {
 }
 
 .title-icon {
-    height: 50px;
+    height: 80px;
     width: auto;
     display: inline-block;
     vertical-align: middle;
@@ -50,13 +50,13 @@ body {
 
 /* Responsive adjustments for small screens */
 @media (max-width: 600px) {
-    .title-icon { height: 28px; }
+    .title-icon { height: 40px; }
     .header h1 { font-size: 1.4em; }
 }
 
 /* Responsive adjustments for small screens */
 @media (max-width: 600px) {
-    .title-icon { height: 28px; }
+    .title-icon { height: 32px; }
     .header h1 { font-size: 1.4em; }
 }
 
