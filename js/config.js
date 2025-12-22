@@ -9,11 +9,11 @@ const CONFIG = {
     
     // Iconos para cada tipo de documento
     ICON_MAP: {
-        'Draft Plans': '📋',
-        'Plans': '📐',
-        'Takeoffs': '📊',
-        'Pricings': '💰',
-        'Proposal': '📄'
+        'Draft Plans': '<img src="img/draft-plans.svg" alt="Draft Plans">',
+        'Plans': '<img src="img/plans.svg" alt="Plans">',
+        'Takeoffs': '<img src="img/takeoffs.svg" alt="Takeoffs">',
+        'Pricings': '<img src="img/pricings.svg" alt="Pricings">',
+        'Proposal': '<img src="img/proposal.svg" alt="Proposal">'
     },
     
     // Configuración de paginación
@@ -25,19 +25,19 @@ const CONFIG = {
     
     // Configuración de gráficos
     CHART_COLORS: [
-        { bg: 'rgba(16, 185, 129, 0.7)', border: '#10b981' },
-        { bg: 'rgba(8, 145, 178, 0.7)', border: '#0891b2' },
-        { bg: 'rgba(34, 197, 94, 0.7)', border: '#22c55e' },
-        { bg: 'rgba(14, 165, 233, 0.7)', border: '#0ea5e9' },
-        { bg: 'rgba(6, 182, 212, 0.7)', border: '#06b6d4' }
+        { bg: 'rgba(103, 119, 55, 0.7)', border: '#677737' },
+        { bg: 'rgba(36, 72, 95, 0.7)', border: '#24485f' },
+        { bg: 'rgba(103, 119, 55, 0.5)', border: '#677737' },
+        { bg: 'rgba(36, 72, 95, 0.5)', border: '#24485f' },
+        { bg: 'rgba(103, 119, 55, 0.3)', border: '#677737' }
     ],
     
     // Configuración del mapa
     MAP_CONFIG: {
         bgColor: 'rgba(20, 20, 30, 0.9)',
         gridColor: 'rgba(255, 255, 255, 0.1)',
-        markerColor: '#10b981',
-        markerGlow: 'rgba(16, 185, 129, 0.3)',
+        markerColor: '#677737',
+        markerGlow: 'rgba(103, 119, 55, 0.3)',
         gridSize: 50,
         connectionDistance: 200
     }

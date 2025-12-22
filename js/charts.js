@@ -36,8 +36,8 @@ function renderTopContractorsChart() {
             datasets: [{
                 label: 'Proyectos',
                 data: topContractorData,
-                backgroundColor: 'rgba(16, 185, 129, 0.8)',
-                borderColor: '#10b981',
+                backgroundColor: 'rgba(103, 119, 55, 0.8)',
+                borderColor: '#677737',
                 borderWidth: 2
             }]
         },
@@ -99,8 +99,8 @@ function renderTimelineChart() {
             datasets: [{
                 label: 'Proyectos Completados',
                 data: monthData,
-                backgroundColor: 'rgba(8, 145, 178, 0.2)',
-                borderColor: '#0891b2',
+                backgroundColor: 'rgba(36, 72, 95, 0.2)',
+                borderColor: '#24485f',
                 borderWidth: 3,
                 fill: true,
                 tension: 0.4
@@ -294,7 +294,7 @@ function renderMap() {
     }
 
     // Dibujar conexiones entre puntos cercanos
-    ctx.strokeStyle = 'rgba(16, 185, 129, 0.15)';
+    ctx.strokeStyle = 'rgba(103, 119, 55, 0.15)';
     ctx.lineWidth = 1;
     
     for (let i = 0; i < locations.length; i++) {
@@ -317,7 +317,7 @@ function renderMap() {
         // Glow effect
         const gradient = ctx.createRadialGradient(loc.x, loc.y, 0, loc.x, loc.y, 20);
         gradient.addColorStop(0, config.markerGlow);
-        gradient.addColorStop(1, 'rgba(16, 185, 129, 0)');
+        gradient.addColorStop(1, 'rgba(103, 119, 55, 0)');
         
         ctx.fillStyle = gradient;
         ctx.beginPath();

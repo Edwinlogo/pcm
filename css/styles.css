@@ -7,7 +7,7 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #0a4d4e 0%, #1a5f7a 50%, #0d3b52 100%);
+    background: linear-gradient(135deg, #24485f 0%, #677737 50%, #24485f 100%);
     min-height: 100vh;
     padding: 20px;
     color: #e0e0e0;
@@ -73,8 +73,8 @@ body {
 }
 
 .search-input:focus {
-    border-color: #10b981;
-    box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+    border-color: #677737;
+    box-shadow: 0 0 20px rgba(103, 119, 55, 0.3);
 }
 
 .search-input::placeholder {
@@ -100,13 +100,13 @@ body {
 }
 
 .stat-badge {
-    background: linear-gradient(135deg, #10b981 0%, #0891b2 100%);
+    background: linear-gradient(135deg, #677737 0%, #24485f 100%);
     color: white;
     padding: 10px 20px;
     border-radius: 30px;
     font-weight: 600;
     font-size: 0.9em;
-    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+    box-shadow: 0 4px 15px rgba(103, 119, 55, 0.4);
 }
 
 /* Tabs */
@@ -137,10 +137,10 @@ body {
 }
 
 .tab.active {
-    background: linear-gradient(135deg, #10b981 0%, #0891b2 100%);
+    background: linear-gradient(135deg, #677737 0%, #24485f 100%);
     color: white;
-    border: 1px solid rgba(16, 185, 129, 0.5);
-    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+    border: 1px solid rgba(103, 119, 55, 0.5);
+    box-shadow: 0 8px 25px rgba(103, 119, 55, 0.4);
 }
 
 .tab-content {
@@ -184,13 +184,13 @@ body {
     left: 0;
     right: 0;
     height: 5px;
-    background: linear-gradient(90deg, #10b981 0%, #0891b2 100%);
+    background: linear-gradient(90deg, #677737 0%, #24485f 100%);
 }
 
 .card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 15px 40px rgba(16, 185, 129, 0.3);
-    border-color: rgba(16, 185, 129, 0.5);
+    box-shadow: 0 15px 40px rgba(103, 119, 55, 0.3);
+    border-color: rgba(103, 119, 55, 0.5);
 }
 
 .card-header {
@@ -209,7 +209,7 @@ body {
 }
 
 .card-badge {
-    background: linear-gradient(135deg, #10b981 0%, #0891b2 100%);
+    background: linear-gradient(135deg, #677737 0%, #24485f 100%);
     color: white;
     padding: 5px 12px;
     border-radius: 20px;
@@ -245,19 +245,19 @@ body {
     justify-content: center;
     width: 40px;
     height: 40px;
-    background: linear-gradient(135deg, #10b981 0%, #0891b2 100%);
+    background: linear-gradient(135deg, #677737 0%, #24485f 100%);
     border-radius: 10px;
     color: white;
     text-decoration: none;
     font-size: 1.2em;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+    box-shadow: 0 4px 10px rgba(103, 119, 55, 0.3);
     position: relative;
 }
 
 .doc-icon:hover {
     transform: translateY(-3px) scale(1.1);
-    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.5);
+    box-shadow: 0 8px 20px rgba(103, 119, 55, 0.5);
 }
 
 .doc-icon::after {
@@ -275,7 +275,7 @@ body {
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s ease;
-    border: 1px solid rgba(16, 185, 129, 0.5);
+    border: 1px solid rgba(103, 119, 55, 0.5);
 }
 
 .doc-icon:hover::after {
@@ -336,7 +336,7 @@ body {
 
 /* Buttons */
 .refresh-button {
-    background: linear-gradient(135deg, #10b981 0%, #0891b2 100%);
+    background: linear-gradient(135deg, #677737 0%, #24485f 100%);
     color: white;
     border: none;
     padding: 12px 25px;
@@ -344,7 +344,7 @@ body {
     cursor: pointer;
     font-weight: 600;
     font-size: 0.95em;
-    box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+    box-shadow: 0 5px 15px rgba(103, 119, 55, 0.4);
     transition: all 0.3s ease;
     margin-left: 15px;
 }
@@ -358,14 +358,14 @@ body {
     display: none;
     margin: 30px auto;
     padding: 15px 40px;
-    background: linear-gradient(135deg, #10b981 0%, #0891b2 100%);
+    background: linear-gradient(135deg, #677737 0%, #24485f 100%);
     color: white;
     border: none;
     border-radius: 30px;
     font-size: 1em;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+    box-shadow: 0 5px 15px rgba(103, 119, 55, 0.4);
     transition: all 0.3s ease;
 }
 
@@ -390,7 +390,7 @@ body {
     position: fixed;
     top: 20px;
     right: 20px;
-    background: linear-gradient(135deg, #10b981 0%, #0891b2 100%);
+    background: linear-gradient(135deg, #677737 0%, #24485f 100%);
     color: white;
     padding: 20px 25px;
     border-radius: 15px;
