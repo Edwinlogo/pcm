@@ -67,10 +67,10 @@ function isMobile() {
 /**
  * Crea los enlaces de documentos para una tarjeta de proyecto
  */
-function createDocumentLinks(project) {
+function createDocumentLinks(project, columnsToShow = CONFIG.LINK_COLUMNS) {
     let linksHtml = '<div class="document-links">';
     
-    CONFIG.LINK_COLUMNS.forEach(column => {
+    columnsToShow.forEach(column => {
         const url = project[column];
         if (url && isValidUrl(url)) {
             const icon = CONFIG.ICON_MAP[column] || '🔗';

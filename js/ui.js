@@ -81,13 +81,15 @@ function createProjectCard(project, badgeText, index) {
     const footerDate = submissionDate ? `<span>📨 ${submissionDate}</span>` : '';
     const footerStatus = badgeText === 'Pendiente' ? '⏰ Por estimar' : '✅ Estimado y apostado';
 
+    const columnsToShow = badgeText === 'Pendiente' ? ['Plans'] : CONFIG.LINK_COLUMNS;
+
     card.innerHTML = `
         <div class="card-header">
             <div class="card-title">${title}</div>
             <div class="card-badge">${badgeText}</div>
         </div>
         ${contentHtml}
-        ${createDocumentLinks(project)}
+        ${createDocumentLinks(project, columnsToShow)}
         <div class="card-footer">
             <span>${footerStatus}</span>
             ${footerDate}
