@@ -1,6 +1,5 @@
 # pcm
 Organización:
-
 <br>  index.html - Estructura HTML limpia sin lógica
 <br>  css/styles.css - Todos los estilos separados
 <br>  js/config.js - Configuración centralizada (constantes)
