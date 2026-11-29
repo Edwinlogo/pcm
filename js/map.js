@@ -901,6 +901,10 @@ function setMapFullscreenState(active) {
     document.body.classList.toggle('map-fullscreen-open', MAP_STATE.isFullscreen);
     updateFullscreenButtonUI();
 
+    if (typeof setBackgroundVideoPaused === 'function') {
+        setBackgroundVideoPaused(MAP_STATE.isFullscreen);
+    }
+
     if (MAP_STATE.map) {
         setTimeout(() => MAP_STATE.map && MAP_STATE.map.invalidateSize(), 60);
         setTimeout(() => MAP_STATE.map && MAP_STATE.map.invalidateSize(), 260);

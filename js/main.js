@@ -10,6 +10,10 @@ function initApp() {
         applyTranslationsToDOM();
     }
 
+    if (typeof initBackgroundVideo === 'function') {
+        initBackgroundVideo();
+    }
+
     // Cargar datos iniciales (sin mensajes flotantes al abrir)
     loadData();
 

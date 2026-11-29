@@ -37,6 +37,7 @@
     <link rel="preconnect" href="https://docs.google.com">
     <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
     <link rel="preconnect" href="https://basemaps.cartocdn.com" crossorigin>
+    <link rel="preconnect" href="https://www.youtube-nocookie.com" crossorigin>
 
     <!-- External CSS (Leaflet + MarkerCluster) -->
     <link
@@ -97,6 +98,7 @@
     <script src="js/utils.js" defer></script>
     <script src="js/i18n.js" defer></script>
     <script src="js/geocode-cache.js" defer></script>
+    <script src="js/background.js" defer></script>
     <script src="js/data.js" defer></script>
     <script src="js/ui.js" defer></script>
     <script src="js/map.js" defer></script>
@@ -104,6 +106,13 @@
     <script src="js/main.js" defer></script>
 </head>
 <body>
+    <div class="video-bg" id="videoBg" aria-hidden="true">
+        <div class="video-bg-frame">
+            <div id="bgVideoPlayer"></div>
+        </div>
+        <div class="video-bg-overlay"></div>
+    </div>
+
     <div class="container">
         <header class="header">
             <div class="header-top">

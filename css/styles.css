@@ -7,8 +7,9 @@
     --gradient-bar: linear-gradient(90deg, var(--color-olive) 0%, var(--color-navy) 100%);
 
     --page-bg: linear-gradient(135deg, #162a38 0%, #24485f 45%, #374323 100%);
-    --surface-dark: rgba(24, 28, 38, 0.94);
-    --surface-elevated: rgba(32, 37, 50, 0.96);
+    --video-overlay: linear-gradient(135deg, rgba(12, 22, 32, 0.72) 0%, rgba(20, 38, 52, 0.66) 50%, rgba(28, 36, 20, 0.72) 100%);
+    --surface-dark: rgba(20, 24, 34, 0.86);
+    --surface-elevated: rgba(28, 33, 46, 0.96);
     --surface-subtle: rgba(16, 20, 28, 0.65);
     --surface-input: rgba(13, 17, 24, 0.92);
     --surface-chip: rgba(255, 255, 255, 0.06);
@@ -42,7 +43,8 @@
 /* Tema Claro */
 [data-theme="light"] {
     --page-bg: linear-gradient(135deg, #e8eef2 0%, #f4f7f5 52%, #e9efe5 100%);
-    --surface-dark: rgba(255, 255, 255, 0.96);
+    --video-overlay: linear-gradient(135deg, rgba(236, 242, 246, 0.78) 0%, rgba(244, 247, 245, 0.74) 52%, rgba(233, 240, 229, 0.78) 100%);
+    --surface-dark: rgba(255, 255, 255, 0.88);
     --surface-elevated: #ffffff;
     --surface-subtle: #f1f5f9;
     --surface-input: #ffffff;
@@ -88,6 +90,49 @@ body {
 .container {
     max-width: 1440px;
     margin: 0 auto;
+    position: relative;
+    z-index: 1;
+}
+
+/* Fondo de video de YouTube a pantalla completa sin barras negras */
+.video-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--page-bg);
+}
+
+.video-bg-frame {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+}
+
+.video-bg.is-ready .video-bg-frame {
+    opacity: 1;
+}
+
+.video-bg-frame iframe,
+#bgVideoPlayer {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100vw, 177.78vh);
+    height: max(100vh, 56.25vw);
+    border: 0;
+    transform: translate(-50%, -50%) scale(1.08);
+    pointer-events: none;
+}
+
+.video-bg-overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--video-overlay);
+    backdrop-filter: blur(1.5px);
+    transition: background var(--transition-fast);
 }
 
 /* Iconos SVG minimalistas */

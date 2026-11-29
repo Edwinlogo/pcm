@@ -51,5 +51,11 @@ const CONFIG = {
             { max: Infinity, color: '#f43f5e', label: '≥ $1M' }
         ],
         unknownColor: '#94a3b8'
-    }
+    },
+
+    // Videos de YouTube en bucle para el fondo (reproducción completa secuencial)
+    BACKGROUND_VIDEOS: [
+        'Rsx3EFXjVd0', // Caught on Drone: Mason Grout Cement Walls (CMU blocks + pouring grout)
+        'cxdROnPhIUM'  // Pouring 25,000 sq ft of concrete (4K drone footage)
+    ]
 };
