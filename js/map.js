@@ -124,32 +124,12 @@ function resolveLocationSync(rawLocation) {
 }
 
 /**
- * Geocodifica en vivo una dirección nueva usando ArcGIS World Geocoder con fallback a Photon
+ * Geocodifica en vivo una dirección nueva usando servicios gratuitos de OpenStreetMap (Photon + Nominatim)
  */
 async function geocodeAddressLive(rawLocation) {
     const query = cleanAddressForGeocoding(rawLocation);
 
-    // 1. ArcGIS World Geocoder (CORS habilitado, alta precisión en EE. UU.)
-    try {
-        const arcgisUrl = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&singleLine=${encodeURIComponent(query)}&countryCode=USA&maxLocations=1`;
-        const resp = await fetch(arcgisUrl);
-        if (resp.ok) {
-            const data = await resp.json();
-            if (data.candidates && data.candidates.length > 0) {
-                const loc = data.candidates[0].location;
-                if (loc && Number.isFinite(loc.y) && Number.isFinite(loc.x)) {
-                    return {
-                        lat: Number(loc.y.toFixed(5)),
-                        lng: Number(loc.x.toFixed(5))
-                    };
-                }
-            }
-        }
-    } catch (_) {
-        // Continuar con fallback
-    }
-
-    // 2. Fallback: Photon (OpenStreetMap)
+    // 1. Photon (OpenStreetMap, 100% gratuito, sin API key)
     try {
         const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=1`;
         const resp = await fetch(photonUrl);
@@ -157,6 +137,27 @@ async function geocodeAddressLive(rawLocation) {
             const data = await resp.json();
             if (data.features && data.features.length > 0) {
                 const [lng, lat] = data.features[0].geometry.coordinates;
+                if (Number.isFinite(lat) && Number.isFinite(lng)) {
+                    return {
+                        lat: Number(lat.toFixed(5)),
+                        lng: Number(lng.toFixed(5))
+                    };
+                }
+            }
+        }
+    } catch (_) {
+        // Continuar con fallback gratuito
+    }
+
+    // 2. Fallback: Nominatim (OpenStreetMap, 100% gratuito, sin API key)
+    try {
+        const nominatimUrl = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=us&limit=1&q=${encodeURIComponent(query)}`;
+        const resp = await fetch(nominatimUrl);
+        if (resp.ok) {
+            const data = await resp.json();
+            if (Array.isArray(data) && data.length > 0) {
+                const lat = parseFloat(data[0].lat);
+                const lng = parseFloat(data[0].lon);
                 if (Number.isFinite(lat) && Number.isFinite(lng)) {
                     return {
                         lat: Number(lat.toFixed(5)),
@@ -198,6 +199,10 @@ async function processMissingGeocodes(missingEntries) {
             MAP_STATE.geocodeCache.set(key, coords);
             saveGeocodeToStorage(key, coords);
             resolvedAny = true;
+        }
+
+        if (i < toProcess.length - 1) {
+            await new Promise(resolve => setTimeout(resolve, 350));
         }
     }
 
@@ -248,35 +253,52 @@ function ensureLeafletMap() {
         return true;
     }
 
+    // Capas 100% gratuitas sin API key
+    const hybridLayer = L.layerGroup([
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Imagery &copy; Esri',
+            maxZoom: 19
+        }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Roads &copy; Esri',
+            maxZoom: 19,
+            opacity: 0.92
+        }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Labels &copy; Esri',
+            maxZoom: 19
+        })
+    ]);
+
+    const osmStreetsTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+    });
+
     const darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; OpenStreetMap &copy; CARTO',
         subdomains: 'abcd',
         maxZoom: 19
     });
 
-    const streetsTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 19
-    });
-
-    const satelliteTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles &copy; Esri',
+    const satelliteOnlyTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Imagery &copy; Esri',
         maxZoom: 19
     });
 
     const map = L.map(mapEl, {
         center: [MAP_STATE.origin.lat, MAP_STATE.origin.lng],
         zoom: CONFIG.MAP_CONFIG.defaultZoom,
-        layers: [darkTiles],
+        layers: [hybridLayer],
         zoomControl: true
     });
 
     L.control.layers(
         {
+            'Híbrido (Satélite + Calles)': hybridLayer,
+            'Calles (OpenStreetMap)': osmStreetsTiles,
             'Mapa Oscuro': darkTiles,
-            'Calles': streetsTiles,
-            'Satélite': satelliteTiles
+            'Solo Satélite': satelliteOnlyTiles
         },
         null,
         { position: 'topright' }
