@@ -2,7 +2,14 @@
 
 const STORAGE_KEYS = {
     LANG: 'pcm_lang',
-    THEME: 'pcm_theme'
+    THEME: 'pcm_theme',
+    SETTINGS: 'pcm_settings_v1'
+};
+
+const DEFAULT_VISUAL_SETTINGS = {
+    animatedBg: true,
+    bgTransparency: 60,   // % transparencia de la capa sobre el video (0 = opaco, 100 = video puro)
+    cardTransparency: 32  // % transparencia de tarjetas y paneles (0 = sólido, 85 = muy translúcido)
 };
 
 const TRANSLATIONS = {
@@ -10,7 +17,13 @@ const TRANSLATIONS = {
         // Header & Navigation
         appTitle: 'Bid Log',
         appSubtitle: 'Palm Coast Masonry · Seguimiento y Analítica',
-        refreshBtn: 'Actualizar',
+        refreshBtn: 'Actualizar datos',
+        settingsTitle: 'Configuración',
+        settingsBtnTitle: 'Configuración',
+        settingAnimatedBg: 'Fondo animado',
+        settingBgTransparency: 'Transparencia del fondo',
+        settingCardTransparency: 'Transparencia de tarjetas',
+        settingResetDefaults: 'Restablecer',
         searchPlaceholder: 'Buscar proyecto, GC o ubicación...',
         searchAria: 'Buscar proyecto',
         tabPending: 'En Estimación',
@@ -114,7 +127,13 @@ const TRANSLATIONS = {
         // Header & Navigation
         appTitle: 'Bid Log',
         appSubtitle: 'Palm Coast Masonry · Tracking & Analytics',
-        refreshBtn: 'Refresh',
+        refreshBtn: 'Refresh data',
+        settingsTitle: 'Settings',
+        settingsBtnTitle: 'Settings',
+        settingAnimatedBg: 'Animated background',
+        settingBgTransparency: 'Background transparency',
+        settingCardTransparency: 'Card transparency',
+        settingResetDefaults: 'Reset',
         searchPlaceholder: 'Search project, GC, or location...',
         searchAria: 'Search project',
         tabPending: 'In Estimation',
@@ -218,11 +237,21 @@ const TRANSLATIONS = {
 
 const APP_PREFS = {
     lang: 'es',
-    theme: 'dark'
+    theme: 'dark',
+    settings: { ...DEFAULT_VISUAL_SETTINGS }
 };
 
 /**
- * Inicializa idioma y tema desde localStorage
+ * Normaliza un número dentro de un rango entero
+ */
+function clampInt(value, min, max, fallback) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+/**
+ * Inicializa idioma, tema y configuración visual desde localStorage
  */
 function initPreferences() {
     try {
@@ -234,12 +263,111 @@ function initPreferences() {
         if (savedTheme === 'light' || savedTheme === 'dark') {
             APP_PREFS.theme = savedTheme;
         }
+        const rawSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (rawSettings) {
+            const parsed = JSON.parse(rawSettings);
+            if (parsed && typeof parsed === 'object') {
+                APP_PREFS.settings = {
+                    animatedBg: typeof parsed.animatedBg === 'boolean'
+                        ? parsed.animatedBg
+                        : DEFAULT_VISUAL_SETTINGS.animatedBg,
+                    bgTransparency: clampInt(parsed.bgTransparency, 0, 100, DEFAULT_VISUAL_SETTINGS.bgTransparency),
+                    cardTransparency: clampInt(parsed.cardTransparency, 0, 85, DEFAULT_VISUAL_SETTINGS.cardTransparency)
+                };
+            }
+        }
     } catch (_) {
         // Usar valores por defecto
     }
 
     document.documentElement.setAttribute('data-theme', APP_PREFS.theme);
     document.documentElement.setAttribute('lang', APP_PREFS.lang);
+    applyVisualSettingsToRoot();
+}
+
+/**
+ * Aplica los porcentajes de transparencia y estado de fondo animado a las variables CSS
+ */
+function applyVisualSettingsToRoot() {
+    const { animatedBg, bgTransparency, cardTransparency } = APP_PREFS.settings;
+    const overlayOpacity = Math.max(0, Math.min(1, (100 - bgTransparency) / 100));
+    const cardAlpha = Math.max(0.15, Math.min(1, (100 - cardTransparency) / 100));
+
+    document.documentElement.style.setProperty('--video-overlay-opacity', overlayOpacity.toFixed(2));
+    document.documentElement.style.setProperty('--surface-dark-alpha', cardAlpha.toFixed(2));
+    document.documentElement.setAttribute('data-video-bg', animatedBg ? 'on' : 'off');
+}
+
+/**
+ * Guarda la configuración visual en localStorage
+ */
+function saveVisualSettings() {
+    try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(APP_PREFS.settings));
+    } catch (_) {}
+}
+
+/**
+ * Devuelve una copia de la configuración visual actual
+ */
+function getVisualSettings() {
+    return { ...APP_PREFS.settings };
+}
+
+/**
+ * Actualiza parcialmente la configuración visual, persiste y sincroniza la UI
+ */
+function updateVisualSettings(partial) {
+    const prevAnimated = APP_PREFS.settings.animatedBg;
+
+    if (typeof partial.animatedBg === 'boolean') {
+        APP_PREFS.settings.animatedBg = partial.animatedBg;
+    }
+    if (partial.bgTransparency !== undefined) {
+        APP_PREFS.settings.bgTransparency = clampInt(partial.bgTransparency, 0, 100, APP_PREFS.settings.bgTransparency);
+    }
+    if (partial.cardTransparency !== undefined) {
+        APP_PREFS.settings.cardTransparency = clampInt(partial.cardTransparency, 0, 85, APP_PREFS.settings.cardTransparency);
+    }
+
+    applyVisualSettingsToRoot();
+    saveVisualSettings();
+    syncSettingsControlsUI();
+
+    if (prevAnimated !== APP_PREFS.settings.animatedBg && typeof setAnimatedBackgroundEnabled === 'function') {
+        setAnimatedBackgroundEnabled(APP_PREFS.settings.animatedBg);
+    }
+}
+
+/**
+ * Restablece la configuración visual a los valores por defecto
+ */
+function resetVisualSettings() {
+    updateVisualSettings({ ...DEFAULT_VISUAL_SETTINGS });
+}
+
+/**
+ * Sincroniza los valores de los controles del panel de configuración con el estado actual
+ */
+function syncSettingsControlsUI() {
+    const { animatedBg, bgTransparency, cardTransparency } = APP_PREFS.settings;
+
+    const videoToggle = document.getElementById('settingVideoEnabled');
+    const bgSlider = document.getElementById('settingBgTransparency');
+    const bgVal = document.getElementById('settingBgTransparencyVal');
+    const cardSlider = document.getElementById('settingCardTransparency');
+    const cardVal = document.getElementById('settingCardTransparencyVal');
+    const bgRow = document.getElementById('settingBgTransparencyRow');
+
+    if (videoToggle) videoToggle.checked = animatedBg;
+    if (bgSlider) {
+        bgSlider.value = String(bgTransparency);
+        bgSlider.disabled = !animatedBg;
+    }
+    if (bgVal) bgVal.textContent = `${bgTransparency}%`;
+    if (bgRow) bgRow.classList.toggle('is-disabled', !animatedBg);
+    if (cardSlider) cardSlider.value = String(cardTransparency);
+    if (cardVal) cardVal.textContent = `${cardTransparency}%`;
 }
 
 /**

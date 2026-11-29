@@ -10,6 +10,10 @@ function initApp() {
         applyTranslationsToDOM();
     }
 
+    if (typeof syncSettingsControlsUI === 'function') {
+        syncSettingsControlsUI();
+    }
+
     if (typeof initBackgroundVideo === 'function') {
         initBackgroundVideo();
     }
@@ -45,6 +49,61 @@ function setupEventListeners() {
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     if (themeToggleBtn && typeof toggleTheme === 'function') {
         themeToggleBtn.addEventListener('click', toggleTheme);
+    }
+
+    // Panel de configuración (transparencia, fondo animado y botón actualizar)
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsPanel = document.getElementById('settingsPanel');
+    const settingsWrapper = document.getElementById('settingsWrapper');
+
+    if (settingsBtn && settingsPanel) {
+        const setSettingsOpen = open => {
+            settingsPanel.hidden = !open;
+            settingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+
+        settingsBtn.addEventListener('click', event => {
+            event.stopPropagation();
+            setSettingsOpen(settingsPanel.hidden);
+        });
+
+        document.addEventListener('click', event => {
+            if (!settingsPanel.hidden && settingsWrapper && !settingsWrapper.contains(event.target)) {
+                setSettingsOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !settingsPanel.hidden) {
+                setSettingsOpen(false);
+            }
+        });
+    }
+
+    const videoEnabledToggle = document.getElementById('settingVideoEnabled');
+    if (videoEnabledToggle && typeof updateVisualSettings === 'function') {
+        videoEnabledToggle.addEventListener('change', () => {
+            updateVisualSettings({ animatedBg: videoEnabledToggle.checked });
+        });
+    }
+
+    const bgTransparencySlider = document.getElementById('settingBgTransparency');
+    if (bgTransparencySlider && typeof updateVisualSettings === 'function') {
+        bgTransparencySlider.addEventListener('input', () => {
+            updateVisualSettings({ bgTransparency: Number(bgTransparencySlider.value) });
+        });
+    }
+
+    const cardTransparencySlider = document.getElementById('settingCardTransparency');
+    if (cardTransparencySlider && typeof updateVisualSettings === 'function') {
+        cardTransparencySlider.addEventListener('input', () => {
+            updateVisualSettings({ cardTransparency: Number(cardTransparencySlider.value) });
+        });
+    }
+
+    const settingResetBtn = document.getElementById('settingResetBtn');
+    if (settingResetBtn && typeof resetVisualSettings === 'function') {
+        settingResetBtn.addEventListener('click', resetVisualSettings);
     }
 
     // Input de búsqueda con debounce para evitar re-render en cada tecla
