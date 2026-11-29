@@ -1,11 +1,12 @@
 // Gestión de la interfaz de usuario
 
 const LINK_COLUMN_SET = new Set(CONFIG.LINK_COLUMNS);
+let estimatedFilterControlsBound = false;
 
 /**
  * Renderiza una lista de proyectos en el contenedor especificado usando DocumentFragment
  */
-function renderProjectList({ containerId, loadMoreBtnId, items, displayCount, badgeText, emptyMessage }) {
+function renderProjectList({ containerId, loadMoreBtnId, items, displayCount, isPending, emptyMessage }) {
     const container = document.getElementById(containerId);
     const loadMoreBtn = document.getElementById(loadMoreBtnId);
     if (!container || !loadMoreBtn) return;
@@ -25,7 +26,7 @@ function renderProjectList({ containerId, loadMoreBtnId, items, displayCount, ba
     const fragment = document.createDocumentFragment();
 
     itemsToShow.forEach(project => {
-        fragment.appendChild(createProjectCard(project, badgeText));
+        fragment.appendChild(createProjectCard(project, isPending));
     });
 
     container.appendChild(fragment);
@@ -47,14 +48,14 @@ function renderPending() {
         loadMoreBtnId: 'loadMorePending',
         items: DATA_STATE.filteredPendingData,
         displayCount: DATA_STATE.pendingDisplayCount,
-        badgeText: 'Pendiente',
-        emptyMessage: 'No hay proyectos pendientes'
+        isPending: true,
+        emptyMessage: t('emptyPending')
     });
     DATA_STATE.dirtyTabs.pending = false;
 }
 
 /**
- * Renderiza los proyectos estimados
+ * Renderiza los proyectos estimados y apostados
  */
 function renderEstimated() {
     renderProjectList({
@@ -62,9 +63,10 @@ function renderEstimated() {
         loadMoreBtnId: 'loadMoreEstimated',
         items: DATA_STATE.filteredEstimatedData,
         displayCount: DATA_STATE.estimatedDisplayCount,
-        badgeText: 'Completado',
-        emptyMessage: 'No se encontraron proyectos estimados'
+        isPending: false,
+        emptyMessage: t('emptyEstimated')
     });
+    updateEstimatedSummary();
     DATA_STATE.dirtyTabs.estimated = false;
 }
 
@@ -85,12 +87,12 @@ function renderActiveTab() {
 /**
  * Crea una tarjeta de proyecto escapando todos los valores dinámicos
  */
-function createProjectCard(project, badgeText) {
+function createProjectCard(project, isPending) {
     const card = document.createElement('article');
     card.className = 'card';
 
     const entries = Object.entries(project);
-    const title = entries.length > 0 && entries[0][1] ? entries[0][1] : 'Sin título';
+    const title = entries.length > 0 && entries[0][1] ? entries[0][1] : t('untitled');
 
     const contentParts = [];
     for (let i = 1; i < entries.length; i++) {
@@ -102,10 +104,11 @@ function createProjectCard(project, badgeText) {
         }
     }
 
+    const badgeText = isPending ? t('badgePending') : t('badgeSubmitted');
     const submissionDate = getSubmissionDate(project);
     const footerDate = submissionDate ? `<span>📨 ${escapeHtml(submissionDate)}</span>` : '';
-    const footerStatus = badgeText === 'Pendiente' ? '⏰ Por estimar' : '✅ Estimado y apostado';
-    const columnsToShow = badgeText === 'Pendiente' ? ['Plans'] : CONFIG.LINK_COLUMNS;
+    const footerStatus = isPending ? t('footerPending') : t('footerSubmitted');
+    const columnsToShow = isPending ? ['Plans'] : CONFIG.LINK_COLUMNS;
 
     card.innerHTML = `
         <div class="card-header">
@@ -115,12 +118,151 @@ function createProjectCard(project, badgeText) {
         ${contentParts.join('')}
         ${createDocumentLinks(project, columnsToShow)}
         <div class="card-footer">
-            <span>${footerStatus}</span>
+            <span>${escapeHtml(footerStatus)}</span>
             ${footerDate}
         </div>
     `;
 
     return card;
+}
+
+/**
+ * Lee los controles de filtro de Estimados y Apostados y aplica el filtrado
+ */
+function applyEstimatedFiltersFromUI(explicitDatePreset = null) {
+    const gcEl = document.getElementById('estFilterGC');
+    const sortEl = document.getElementById('estSortSelect');
+    const dateMinEl = document.getElementById('estDateMin');
+    const dateMaxEl = document.getElementById('estDateMax');
+
+    const f = DATA_STATE.estimatedFilters;
+    f.gc = gcEl ? gcEl.value : '';
+    f.sortBy = sortEl ? sortEl.value : 'date_desc';
+    f.dateMin = dateMinEl ? dateMinEl.value : '';
+    f.dateMax = dateMaxEl ? dateMaxEl.value : '';
+    f.costMin = parseOptionalNumberInput('estCostMin');
+    f.costMax = parseOptionalNumberInput('estCostMax');
+    f.distMin = parseOptionalNumberInput('estDistMin');
+    f.distMax = parseOptionalNumberInput('estDistMax');
+
+    if (typeof syncDatePresetChips === 'function') {
+        syncDatePresetChips('est-date', f.dateMin, f.dateMax, explicitDatePreset);
+    }
+    if (typeof syncNumericPresetChips === 'function') {
+        syncNumericPresetChips('est-cost', f.costMin, f.costMax);
+        syncNumericPresetChips('est-dist', f.distMin, f.distMax);
+    }
+
+    applySearchFilter(true);
+}
+
+/**
+ * Limpia todos los filtros de la sección Estimados y Apostados
+ */
+function resetEstimatedFilters() {
+    const gcEl = document.getElementById('estFilterGC');
+    const sortEl = document.getElementById('estSortSelect');
+    const dateMinEl = document.getElementById('estDateMin');
+    const dateMaxEl = document.getElementById('estDateMax');
+    const costMinEl = document.getElementById('estCostMin');
+    const costMaxEl = document.getElementById('estCostMax');
+    const distMinEl = document.getElementById('estDistMin');
+    const distMaxEl = document.getElementById('estDistMax');
+
+    if (gcEl) gcEl.value = '';
+    if (sortEl) sortEl.value = 'date_desc';
+    if (dateMinEl) dateMinEl.value = '';
+    if (dateMaxEl) dateMaxEl.value = '';
+    if (costMinEl) costMinEl.value = '';
+    if (costMaxEl) costMaxEl.value = '';
+    if (distMinEl) distMinEl.value = '';
+    if (distMaxEl) distMaxEl.value = '';
+
+    applyEstimatedFiltersFromUI('all');
+}
+
+/**
+ * Conecta los eventos de la barra y panel de filtros de Estimados y Apostados
+ */
+function initEstimatedFilterControls() {
+    if (estimatedFilterControlsBound) return;
+
+    const toggleBtn = document.getElementById('estToggleFiltersBtn');
+    const drawer = document.getElementById('estFiltersPanel');
+    const gcEl = document.getElementById('estFilterGC');
+    const sortEl = document.getElementById('estSortSelect');
+    const dateMinEl = document.getElementById('estDateMin');
+    const dateMaxEl = document.getElementById('estDateMax');
+    const costMinEl = document.getElementById('estCostMin');
+    const costMaxEl = document.getElementById('estCostMax');
+    const distMinEl = document.getElementById('estDistMin');
+    const distMaxEl = document.getElementById('estDistMax');
+    const resetBtn = document.getElementById('estResetFiltersBtn');
+
+    if (!gcEl) return;
+    estimatedFilterControlsBound = true;
+
+    if (toggleBtn && drawer) {
+        toggleBtn.addEventListener('click', () => {
+            const willOpen = drawer.hidden;
+            drawer.hidden = !willOpen;
+            toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+    }
+
+    gcEl.addEventListener('change', () => applyEstimatedFiltersFromUI());
+    if (sortEl) sortEl.addEventListener('change', () => applyEstimatedFiltersFromUI());
+
+    [dateMinEl, dateMaxEl].forEach(el => {
+        if (el) el.addEventListener('change', () => applyEstimatedFiltersFromUI(null));
+    });
+
+    const debouncedApply = debounce(() => applyEstimatedFiltersFromUI(), 200);
+    [costMinEl, costMaxEl, distMinEl, distMaxEl].forEach(el => {
+        if (el) el.addEventListener('input', debouncedApply);
+    });
+
+    // Presets de fecha
+    const datePresets = document.querySelector('.preset-chips[data-preset-group="est-date"]');
+    if (datePresets) {
+        datePresets.addEventListener('click', event => {
+            const chip = event.target.closest('.chip');
+            if (!chip) return;
+            const preset = chip.getAttribute('data-date-preset') || 'all';
+            const range = computeDatePresetRange(preset);
+            if (dateMinEl) dateMinEl.value = range.min;
+            if (dateMaxEl) dateMaxEl.value = range.max;
+            applyEstimatedFiltersFromUI(preset);
+        });
+    }
+
+    // Presets de valor
+    const costPresets = document.querySelector('.preset-chips[data-preset-group="est-cost"]');
+    if (costPresets) {
+        costPresets.addEventListener('click', event => {
+            const chip = event.target.closest('.chip');
+            if (!chip) return;
+            if (costMinEl) costMinEl.value = chip.getAttribute('data-cost-min') || '';
+            if (costMaxEl) costMaxEl.value = chip.getAttribute('data-cost-max') || '';
+            applyEstimatedFiltersFromUI();
+        });
+    }
+
+    // Presets de distancia
+    const distPresets = document.querySelector('.preset-chips[data-preset-group="est-dist"]');
+    if (distPresets) {
+        distPresets.addEventListener('click', event => {
+            const chip = event.target.closest('.chip');
+            if (!chip) return;
+            if (distMinEl) distMinEl.value = chip.getAttribute('data-dist-min') || '';
+            if (distMaxEl) distMaxEl.value = chip.getAttribute('data-dist-max') || '';
+            applyEstimatedFiltersFromUI();
+        });
+    }
+
+    if (resetBtn) {
+        resetBtn.addEventListener('click', resetEstimatedFilters);
+    }
 }
 
 /**
@@ -133,7 +275,6 @@ function switchTab(tabName) {
     const targetContent = document.getElementById(tabName);
     if (!targetTab || !targetContent) return;
 
-    // Remover clase active y actualizar aria-selected en todas las pestañas
     document.querySelectorAll('.tab').forEach(tab => {
         const isTarget = tab === targetTab;
         tab.classList.toggle('active', isTarget);
@@ -146,7 +287,6 @@ function switchTab(tabName) {
 
     DATA_STATE.activeTab = tabName;
 
-    // Resetear paginación o renderizar analítica ya visible
     if (tabName === 'pending') {
         DATA_STATE.pendingDisplayCount = isMobile()
             ? CONFIG.ITEMS_PER_PAGE
@@ -162,7 +302,6 @@ function switchTab(tabName) {
             renderCharts();
             DATA_STATE.dirtyTabs.analytics = false;
         } else if (typeof invalidateProjectMap === 'function') {
-            // Asegurar dimensiones correctas de Leaflet al volver a mostrar la pestaña
             invalidateProjectMap();
         }
     }

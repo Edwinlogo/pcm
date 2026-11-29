@@ -1,6 +1,18 @@
-// Gestión de gráficos y visualizaciones
+// Gestión de gráficos y visualizaciones (Chart.js con soporte de tema claro/oscuro e idioma)
 
 const CHART_INSTANCES = {};
+
+/**
+ * Devuelve colores de ejes y cuadrícula según el tema activo
+ */
+function getChartThemePalette() {
+    const light = typeof isLightTheme === 'function' && isLightTheme();
+    return {
+        tickColor: light ? '#475569' : '#b0b0b0',
+        gridColor: light ? 'rgba(15, 23, 42, 0.09)' : 'rgba(255, 255, 255, 0.1)',
+        legendColor: light ? '#334155' : '#cbd5e1'
+    };
+}
 
 /**
  * Destruye una instancia previa de Chart.js antes de crear una nueva en el mismo canvas
@@ -30,9 +42,11 @@ function mountChart(canvasId, chartConfig) {
  */
 function getContractorCounts(projects) {
     const counts = {};
+    const unassignedLabel = typeof t === 'function' ? t('unassigned') : 'Sin asignar';
+
     projects.forEach(project => {
         const raw = project['General Contractor'];
-        const contractor = (typeof raw === 'string' ? raw.trim() : '') || 'Sin asignar';
+        const contractor = (typeof raw === 'string' ? raw.trim() : '') || unassignedLabel;
         counts[contractor] = (counts[contractor] || 0) + 1;
     });
     return counts;
@@ -49,7 +63,8 @@ function formatMonthLabel(monthKey) {
 /**
  * Renderiza todos los gráficos y el mapa de proyectos apostados
  */
-function renderCharts() {
+function renderCharts(options = {}) {
+    const { preserveMapView = false } = options;
     const allProjects = [...DATA_STATE.pendingData, ...DATA_STATE.estimatedData];
     const contractorCounts = getContractorCounts(allProjects);
 
@@ -57,7 +72,7 @@ function renderCharts() {
     renderTimelineChart();
     renderContractorTimelineChart(contractorCounts);
     if (typeof renderMap === 'function') {
-        renderMap({ preserveView: false, refreshOptions: true });
+        renderMap({ preserveView: preserveMapView, refreshOptions: true });
     }
 }
 
@@ -65,6 +80,7 @@ function renderCharts() {
  * Gráfico de Top 10 General Contractors
  */
 function renderTopContractorsChart(contractorCounts) {
+    const palette = getChartThemePalette();
     const sortedContractors = Object.entries(contractorCounts)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 10);
@@ -77,9 +93,9 @@ function renderTopContractorsChart(contractorCounts) {
         data: {
             labels: topContractorLabels,
             datasets: [{
-                label: 'Proyectos',
+                label: t('chartDatasetProjects'),
                 data: topContractorData,
-                backgroundColor: 'rgba(103, 119, 55, 0.8)',
+                backgroundColor: 'rgba(103, 119, 55, 0.82)',
                 borderColor: '#677737',
                 borderWidth: 2
             }]
@@ -94,19 +110,19 @@ function renderTopContractorsChart(contractorCounts) {
                 x: {
                     beginAtZero: true,
                     ticks: {
-                        color: '#b0b0b0',
+                        color: palette.tickColor,
                         precision: 0
                     },
                     grid: {
-                        color: 'rgba(255, 255, 255, 0.1)'
+                        color: palette.gridColor
                     }
                 },
                 y: {
                     ticks: {
-                        color: '#b0b0b0'
+                        color: palette.tickColor
                     },
                     grid: {
-                        color: 'rgba(255, 255, 255, 0.1)'
+                        color: palette.gridColor
                     }
                 }
             }
@@ -118,6 +134,7 @@ function renderTopContractorsChart(contractorCounts) {
  * Gráfico por mes (Submission Date)
  */
 function renderTimelineChart() {
+    const palette = getChartThemePalette();
     const monthCounts = {};
     DATA_STATE.estimatedData.forEach(project => {
         const date = parseDate(getSubmissionDate(project));
@@ -136,7 +153,7 @@ function renderTimelineChart() {
         data: {
             labels: monthLabels,
             datasets: [{
-                label: 'Proyectos Completados',
+                label: t('chartDatasetCompleted'),
                 data: monthData,
                 backgroundColor: 'rgba(58, 124, 165, 0.25)',
                 borderColor: '#3a7ca5',
@@ -154,19 +171,19 @@ function renderTimelineChart() {
                 y: {
                     beginAtZero: true,
                     ticks: {
-                        color: '#b0b0b0',
+                        color: palette.tickColor,
                         precision: 0
                     },
                     grid: {
-                        color: 'rgba(255, 255, 255, 0.1)'
+                        color: palette.gridColor
                     }
                 },
                 x: {
                     ticks: {
-                        color: '#b0b0b0'
+                        color: palette.tickColor
                     },
                     grid: {
-                        color: 'rgba(255, 255, 255, 0.1)'
+                        color: palette.gridColor
                     }
                 }
             }
@@ -178,6 +195,9 @@ function renderTimelineChart() {
  * Gráfico de GC por mes (Top 5 contractors)
  */
 function renderContractorTimelineChart(contractorCounts) {
+    const palette = getChartThemePalette();
+    const unassignedLabel = typeof t === 'function' ? t('unassigned') : 'Sin asignar';
+
     const top5Contractors = Object.entries(contractorCounts)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 5)
@@ -189,7 +209,7 @@ function renderContractorTimelineChart(contractorCounts) {
     DATA_STATE.estimatedData.forEach(project => {
         const date = parseDate(getSubmissionDate(project));
         const raw = project['General Contractor'];
-        const contractor = (typeof raw === 'string' ? raw.trim() : '') || 'Sin asignar';
+        const contractor = (typeof raw === 'string' ? raw.trim() : '') || unassignedLabel;
 
         if (date && top5Set.has(contractor)) {
             const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
@@ -229,8 +249,8 @@ function renderContractorTimelineChart(contractorCounts) {
                     display: true,
                     position: 'bottom',
                     labels: {
-                        color: '#b0b0b0',
-                        padding: 15
+                        color: palette.legendColor,
+                        padding: 14
                     }
                 }
             },
@@ -238,21 +258,21 @@ function renderContractorTimelineChart(contractorCounts) {
                 x: {
                     stacked: false,
                     ticks: {
-                        color: '#b0b0b0'
+                        color: palette.tickColor
                     },
                     grid: {
-                        color: 'rgba(255, 255, 255, 0.1)'
+                        color: palette.gridColor
                     }
                 },
                 y: {
                     stacked: false,
                     beginAtZero: true,
                     ticks: {
-                        color: '#b0b0b0',
+                        color: palette.tickColor,
                         precision: 0
                     },
                     grid: {
-                        color: 'rgba(255, 255, 255, 0.1)'
+                        color: palette.gridColor
                     }
                 }
             }

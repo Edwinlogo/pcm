@@ -1,10 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Bid Dashboard - Palm Coast Masonry project tracking and analytics">
-    <title>Bid Dashboard</title>
+    <title>Bid Dashboard · Palm Coast Masonry</title>
+
+    <!-- Aplicar tema e idioma guardados antes del primer pintado para evitar parpadeo -->
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('pcm_theme');
+                if (savedTheme === 'light' || savedTheme === 'dark') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                }
+                var savedLang = localStorage.getItem('pcm_lang');
+                if (savedLang === 'es' || savedLang === 'en') {
+                    document.documentElement.setAttribute('lang', savedLang);
+                }
+            } catch (_) {}
+        })();
+    </script>
 
     <!-- Resource Hints -->
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -68,6 +84,7 @@
 
     <!-- JavaScript Files -->
     <script src="js/config.js" defer></script>
+    <script src="js/i18n.js" defer></script>
     <script src="js/utils.js" defer></script>
     <script src="js/geocode-cache.js" defer></script>
     <script src="js/data.js" defer></script>
@@ -81,150 +98,314 @@
         <header class="header">
             <div class="header-top">
                 <div class="header-brand">
-                    <h1>
-                        <img
-                            src="img/logo.png"
-                            alt="Palm Coast Masonry"
-                            class="title-icon"
-                            width="161"
-                            height="100"
-                            decoding="async"
-                            fetchpriority="high"
-                        >
-                        <span>Bid Dashboard</span>
-                    </h1>
+                    <img
+                        src="img/logo.png"
+                        alt="Palm Coast Masonry"
+                        class="title-icon"
+                        width="161"
+                        height="100"
+                        decoding="async"
+                        fetchpriority="high"
+                    >
+                    <div class="brand-text">
+                        <h1 data-i18n="appTitle">Bid Dashboard</h1>
+                        <p class="header-subtitle" data-i18n="appSubtitle">Palm Coast Masonry · Seguimiento y Analítica</p>
+                    </div>
                 </div>
-                <button type="button" class="refresh-button" id="refreshBtn" aria-label="Update dashboard data">
-                    🔄 Update
-                </button>
-            </div>
-            <div class="search-container">
-                <input
-                    type="search"
-                    class="search-input"
-                    id="searchInput"
-                    placeholder="Search project"
-                    aria-label="Search project"
-                    autocomplete="off"
-                >
-                <span class="search-icon" aria-hidden="true">🔍</span>
+
+                <div class="header-controls">
+                    <div class="search-container">
+                        <input
+                            type="search"
+                            class="search-input"
+                            id="searchInput"
+                            placeholder="Buscar proyecto, GC o ubicación..."
+                            data-i18n-placeholder="searchPlaceholder"
+                            aria-label="Buscar proyecto"
+                            data-i18n-aria="searchAria"
+                            autocomplete="off"
+                        >
+                        <span class="search-icon" aria-hidden="true">🔍</span>
+                    </div>
+
+                    <div class="header-actions">
+                        <button type="button" class="icon-toggle-btn" id="langToggleBtn" title="Cambiar idioma a Inglés" aria-label="Cambiar idioma a Inglés">
+                            🌐 EN
+                        </button>
+                        <button type="button" class="icon-toggle-btn" id="themeToggleBtn" title="Cambiar a modo claro" aria-label="Cambiar a modo claro" aria-pressed="false">
+                            ☀️
+                        </button>
+                        <button type="button" class="refresh-button" id="refreshBtn" aria-label="Actualizar">
+                            <span aria-hidden="true">🔄</span>
+                            <span data-i18n="refreshBtn">Actualizar</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </header>
 
         <nav class="tabs" role="tablist" aria-label="Project sections">
             <button type="button" id="tab-pending" class="tab active" data-tab="pending" role="tab" aria-selected="true" aria-controls="pending">
-                ⏳ En Estimación
+                <span aria-hidden="true">⏳</span>
+                <span data-i18n="tabPending">En Estimación</span>
             </button>
             <button type="button" id="tab-estimated" class="tab" data-tab="estimated" role="tab" aria-selected="false" aria-controls="estimated">
-                ✅ Estimados y Apostados
+                <span aria-hidden="true">✅</span>
+                <span data-i18n="tabEstimated">Estimados y Apostados</span>
             </button>
             <button type="button" id="tab-analytics" class="tab" data-tab="analytics" role="tab" aria-selected="false" aria-controls="analytics">
-                📈 Statistics
+                <span aria-hidden="true">📈</span>
+                <span data-i18n="tabAnalytics">Estadísticas</span>
             </button>
         </nav>
 
         <main>
             <section id="pending" class="tab-content active" role="tabpanel" aria-labelledby="tab-pending">
                 <div id="pendingContent" class="cards-grid"></div>
-                <button type="button" class="load-more-btn" id="loadMorePending">Cargar más proyectos</button>
+                <button type="button" class="load-more-btn" id="loadMorePending" data-i18n="loadMore">Cargar más proyectos</button>
             </section>
 
             <section id="estimated" class="tab-content" role="tabpanel" aria-labelledby="tab-estimated">
+                <div class="section-toolbar">
+                    <div class="toolbar-left">
+                        <button
+                            type="button"
+                            id="estToggleFiltersBtn"
+                            class="filter-toggle-btn"
+                            aria-expanded="false"
+                            aria-controls="estFiltersPanel"
+                        >
+                            <span aria-hidden="true">🎛️</span>
+                            <span data-i18n="filtersBtn">Filtros</span>
+                            <span class="filter-count-badge" id="estFilterBadge" hidden>0</span>
+                        </button>
+                        <div class="toolbar-metrics">
+                            <span class="metric-pill" id="estMetricCount">Mostrando 0 de 0</span>
+                            <span class="metric-pill" id="estMetricValue">Valor: $0</span>
+                        </div>
+                    </div>
+
+                    <div class="toolbar-right">
+                        <div class="sort-control">
+                            <label for="estSortSelect" class="sort-label" data-i18n="sortLabel">Ordenar</label>
+                            <select id="estSortSelect" class="compact-control">
+                                <option value="date_desc" data-i18n="sortNewest">Más reciente</option>
+                                <option value="date_asc" data-i18n="sortOldest">Más antiguo</option>
+                                <option value="cost_desc" data-i18n="sortCostDesc">Mayor valor</option>
+                                <option value="cost_asc" data-i18n="sortCostAsc">Menor valor</option>
+                                <option value="name_asc" data-i18n="sortNameAsc">Nombre (A–Z)</option>
+                            </select>
+                        </div>
+                        <button type="button" id="estResetFiltersBtn" class="action-btn action-btn-secondary">
+                            <span aria-hidden="true">↺</span>
+                            <span data-i18n="clearFilters">Limpiar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filters-drawer" id="estFiltersPanel" hidden>
+                    <div class="filters-grid">
+                        <div class="filter-group">
+                            <label for="estFilterGC" class="filter-label" data-i18n="filterGC">General Contractor (GC)</label>
+                            <select id="estFilterGC" class="compact-control">
+                                <option value="">Todos los GCs</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <span class="filter-label" data-i18n="filterDateRange">Rango de fechas (Envío)</span>
+                            <div class="range-inputs">
+                                <input type="date" id="estDateMin" class="compact-control" aria-label="Fecha desde">
+                                <span class="range-sep">–</span>
+                                <input type="date" id="estDateMax" class="compact-control" aria-label="Fecha hasta">
+                            </div>
+                            <div class="preset-chips" data-preset-group="est-date">
+                                <button type="button" class="chip active" data-date-preset="all" data-i18n="presetAllDates">Todas</button>
+                                <button type="button" class="chip" data-date-preset="30d" data-i18n="preset30d">30d</button>
+                                <button type="button" class="chip" data-date-preset="90d" data-i18n="preset90d">90d</button>
+                                <button type="button" class="chip" data-date-preset="1y" data-i18n="preset1y">1 año</button>
+                                <button type="button" class="chip" data-date-preset="ytd" data-i18n="presetYTD">Este año</button>
+                            </div>
+                        </div>
+
+                        <div class="filter-group">
+                            <span class="filter-label" data-i18n="filterCostRange">Valor de propuesta (USD)</span>
+                            <div class="range-inputs">
+                                <input type="number" id="estCostMin" class="compact-control" min="0" step="10000" placeholder="Mín $" data-i18n-placeholder="costMinPlaceholder" aria-label="Valor mínimo">
+                                <span class="range-sep">–</span>
+                                <input type="number" id="estCostMax" class="compact-control" min="0" step="10000" placeholder="Máx $" data-i18n-placeholder="costMaxPlaceholder" aria-label="Valor máximo">
+                            </div>
+                            <div class="preset-chips" data-preset-group="est-cost">
+                                <button type="button" class="chip active" data-cost-min="" data-cost-max="" data-i18n="presetAllCost">Todos</button>
+                                <button type="button" class="chip" data-cost-min="0" data-cost-max="100000">&lt; $100K</button>
+                                <button type="button" class="chip" data-cost-min="100000" data-cost-max="500000">$100K–$500K</button>
+                                <button type="button" class="chip" data-cost-min="500000" data-cost-max="1000000">$500K–$1M</button>
+                                <button type="button" class="chip" data-cost-min="1000000" data-cost-max="">≥ $1M</button>
+                            </div>
+                        </div>
+
+                        <div class="filter-group">
+                            <span class="filter-label" data-i18n="filterDistRange">Rango de distancia (mi)</span>
+                            <div class="range-inputs">
+                                <input type="number" id="estDistMin" class="compact-control" min="0" step="5" placeholder="Mín mi" data-i18n-placeholder="distMinPlaceholder" aria-label="Distancia mínima">
+                                <span class="range-sep">–</span>
+                                <input type="number" id="estDistMax" class="compact-control" min="0" step="5" placeholder="Máx mi" data-i18n-placeholder="distMaxPlaceholder" aria-label="Distancia máxima">
+                            </div>
+                            <div class="preset-chips" data-preset-group="est-dist">
+                                <button type="button" class="chip active" data-dist-min="" data-dist-max="" data-i18n="presetAllDist">Todas</button>
+                                <button type="button" class="chip" data-dist-min="0" data-dist-max="25">≤ 25</button>
+                                <button type="button" class="chip" data-dist-min="0" data-dist-max="50">≤ 50</button>
+                                <button type="button" class="chip" data-dist-min="0" data-dist-max="100">≤ 100</button>
+                                <button type="button" class="chip" data-dist-min="0" data-dist-max="200">≤ 200</button>
+                                <button type="button" class="chip" data-dist-min="200" data-dist-max="">&gt; 200</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div id="estimatedContent" class="cards-grid"></div>
-                <button type="button" class="load-more-btn" id="loadMoreEstimated">Cargar más proyectos</button>
+                <button type="button" class="load-more-btn" id="loadMoreEstimated" data-i18n="loadMore">Cargar más proyectos</button>
             </section>
 
             <section id="analytics" class="tab-content" role="tabpanel" aria-labelledby="tab-analytics">
                 <div class="stats-in-analytics" id="analyticsStats"></div>
                 <div class="charts-section">
                     <div class="chart-container">
-                        <h2 class="chart-title">Top 10 - General Contractors</h2>
+                        <h2 class="chart-title" data-i18n="chartTopGC">Top 10 - General Contractors</h2>
                         <canvas id="topContractorsChart"></canvas>
                     </div>
                     <div class="chart-container">
-                        <h2 class="chart-title">Estimated projects per month</h2>
+                        <h2 class="chart-title" data-i18n="chartTimeline">Proyectos apostados por mes</h2>
                         <canvas id="timelineChart"></canvas>
                     </div>
                     <div class="chart-container full-width">
-                        <h2 class="chart-title">GC projects per month</h2>
+                        <h2 class="chart-title" data-i18n="chartGCTimeline">Proyectos por GC al mes (Top 5)</h2>
                         <canvas id="contractorTimelineChart"></canvas>
                     </div>
                     <div class="chart-container full-width map-card">
                         <div class="map-header">
-                            <h2 class="chart-title">🗺️ Mapa de Proyectos Apostados</h2>
-                            <div class="map-geocode-status" id="mapGeocodeStatus" aria-live="polite"></div>
+                            <div class="map-title-wrap">
+                                <h2 class="chart-title">
+                                    <span aria-hidden="true">🗺️</span>
+                                    <span data-i18n="mapTitle">Mapa de Proyectos Apostados</span>
+                                </h2>
+                                <div class="map-geocode-status" id="mapGeocodeStatus" aria-live="polite"></div>
+                            </div>
+
+                            <div class="map-toolbar-actions">
+                                <button
+                                    type="button"
+                                    id="mapToggleFiltersBtn"
+                                    class="filter-toggle-btn"
+                                    aria-expanded="false"
+                                    aria-controls="mapFiltersPanel"
+                                >
+                                    <span aria-hidden="true">🎛️</span>
+                                    <span data-i18n="filtersBtn">Filtros</span>
+                                    <span class="filter-count-badge" id="mapFilterBadge" hidden>0</span>
+                                </button>
+                                <button type="button" id="mapFitBoundsBtn" class="action-btn">
+                                    <span aria-hidden="true">🎯</span>
+                                    <span data-i18n="mapFitBounds">Ajustar vista</span>
+                                </button>
+                                <button type="button" id="mapResetFiltersBtn" class="action-btn action-btn-secondary">
+                                    <span aria-hidden="true">↺</span>
+                                    <span data-i18n="clearFilters">Limpiar</span>
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="map-filters" aria-label="Filtros del mapa de proyectos">
-                            <div class="map-filter-group">
-                                <label for="mapFilterGC" class="map-filter-label">General Contractor (GC)</label>
-                                <select id="mapFilterGC" class="map-control">
-                                    <option value="">Todos los GCs</option>
-                                </select>
-                            </div>
-
-                            <div class="map-filter-group">
-                                <label for="mapOriginSelect" class="map-filter-label">Origen para distancia</label>
-                                <div class="map-origin-row">
-                                    <select id="mapOriginSelect" class="map-control">
-                                        <option value="palm_coast">Palm Coast HQ (50 Leanni Way)</option>
-                                        <option value="jacksonville">Jacksonville, FL</option>
-                                        <option value="orlando">Orlando, FL</option>
-                                        <option value="daytona">Daytona Beach, FL</option>
-                                        <option value="ocala">Ocala, FL</option>
-                                        <option value="tampa">Tampa, FL</option>
-                                        <option value="miami">Miami, FL</option>
-                                        <option value="custom">Punto personalizado</option>
+                        <div class="filters-drawer" id="mapFiltersPanel" hidden>
+                            <div class="filters-grid filters-grid-map">
+                                <div class="filter-group">
+                                    <label for="mapFilterGC" class="filter-label" data-i18n="filterGC">General Contractor (GC)</label>
+                                    <select id="mapFilterGC" class="compact-control">
+                                        <option value="">Todos los GCs</option>
                                     </select>
-                                    <button type="button" id="mapPickOriginBtn" class="map-btn map-btn-icon" title="Elegir punto de origen haciendo clic en el mapa" aria-pressed="false">
-                                        📍
-                                    </button>
                                 </div>
-                            </div>
 
-                            <div class="map-filter-group">
-                                <span class="map-filter-label">Rango de distancia (mi)</span>
-                                <div class="map-range-inputs">
-                                    <input type="number" id="mapDistMin" class="map-control" min="0" step="5" placeholder="Mín mi" aria-label="Distancia mínima en millas">
-                                    <span class="map-range-sep">–</span>
-                                    <input type="number" id="mapDistMax" class="map-control" min="0" step="5" placeholder="Máx mi" aria-label="Distancia máxima en millas">
+                                <div class="filter-group">
+                                    <label for="mapOriginSelect" class="filter-label" data-i18n="mapOrigin">Origen para distancia</label>
+                                    <div class="map-origin-row">
+                                        <select id="mapOriginSelect" class="compact-control">
+                                            <option value="palm_coast" data-i18n="originPalmCoast">Palm Coast HQ (50 Leanni Way)</option>
+                                            <option value="jacksonville">Jacksonville, FL</option>
+                                            <option value="orlando">Orlando, FL</option>
+                                            <option value="daytona">Daytona Beach, FL</option>
+                                            <option value="ocala">Ocala, FL</option>
+                                            <option value="tampa">Tampa, FL</option>
+                                            <option value="miami">Miami, FL</option>
+                                            <option value="custom" data-i18n="mapOriginCustom">Punto personalizado</option>
+                                        </select>
+                                        <button
+                                            type="button"
+                                            id="mapPickOriginBtn"
+                                            class="action-btn action-btn-icon"
+                                            title="Elegir punto de origen haciendo clic en el mapa"
+                                            data-i18n-title="mapOriginPickTitle"
+                                            aria-pressed="false"
+                                        >
+                                            📍
+                                        </button>
+                                    </div>
                                 </div>
-                                <div class="map-presets" data-preset-group="distance">
-                                    <button type="button" class="map-chip active" data-dist-min="" data-dist-max="">Todas</button>
-                                    <button type="button" class="map-chip" data-dist-min="0" data-dist-max="25">≤ 25 mi</button>
-                                    <button type="button" class="map-chip" data-dist-min="0" data-dist-max="50">≤ 50 mi</button>
-                                    <button type="button" class="map-chip" data-dist-min="0" data-dist-max="100">≤ 100 mi</button>
-                                    <button type="button" class="map-chip" data-dist-min="0" data-dist-max="200">≤ 200 mi</button>
-                                    <button type="button" class="map-chip" data-dist-min="200" data-dist-max="">&gt; 200 mi</button>
-                                </div>
-                            </div>
 
-                            <div class="map-filter-group">
-                                <span class="map-filter-label">Valor de propuesta (USD)</span>
-                                <div class="map-range-inputs">
-                                    <input type="number" id="mapCostMin" class="map-control" min="0" step="10000" placeholder="Mín $" aria-label="Valor mínimo de propuesta en dólares">
-                                    <span class="map-range-sep">–</span>
-                                    <input type="number" id="mapCostMax" class="map-control" min="0" step="10000" placeholder="Máx $" aria-label="Valor máximo de propuesta en dólares">
+                                <div class="filter-group">
+                                    <span class="filter-label" data-i18n="filterDateRange">Rango de fechas (Envío)</span>
+                                    <div class="range-inputs">
+                                        <input type="date" id="mapDateMin" class="compact-control" aria-label="Fecha desde">
+                                        <span class="range-sep">–</span>
+                                        <input type="date" id="mapDateMax" class="compact-control" aria-label="Fecha hasta">
+                                    </div>
+                                    <div class="preset-chips" data-preset-group="date">
+                                        <button type="button" class="chip active" data-date-preset="all" data-i18n="presetAllDates">Todas</button>
+                                        <button type="button" class="chip" data-date-preset="30d" data-i18n="preset30d">30d</button>
+                                        <button type="button" class="chip" data-date-preset="90d" data-i18n="preset90d">90d</button>
+                                        <button type="button" class="chip" data-date-preset="1y" data-i18n="preset1y">1 año</button>
+                                        <button type="button" class="chip" data-date-preset="ytd" data-i18n="presetYTD">Este año</button>
+                                    </div>
                                 </div>
-                                <div class="map-presets" data-preset-group="cost">
-                                    <button type="button" class="map-chip active" data-cost-min="" data-cost-max="">Todos</button>
-                                    <button type="button" class="map-chip" data-cost-min="0" data-cost-max="100000">&lt; $100K</button>
-                                    <button type="button" class="map-chip" data-cost-min="100000" data-cost-max="500000">$100K–$500K</button>
-                                    <button type="button" class="map-chip" data-cost-min="500000" data-cost-max="1000000">$500K–$1M</button>
-                                    <button type="button" class="map-chip" data-cost-min="1000000" data-cost-max="">≥ $1M</button>
+
+                                <div class="filter-group">
+                                    <span class="filter-label" data-i18n="filterDistRange">Rango de distancia (mi)</span>
+                                    <div class="range-inputs">
+                                        <input type="number" id="mapDistMin" class="compact-control" min="0" step="5" placeholder="Mín mi" data-i18n-placeholder="distMinPlaceholder" aria-label="Distancia mínima">
+                                        <span class="range-sep">–</span>
+                                        <input type="number" id="mapDistMax" class="compact-control" min="0" step="5" placeholder="Máx mi" data-i18n-placeholder="distMaxPlaceholder" aria-label="Distancia máxima">
+                                    </div>
+                                    <div class="preset-chips" data-preset-group="distance">
+                                        <button type="button" class="chip active" data-dist-min="" data-dist-max="" data-i18n="presetAllDist">Todas</button>
+                                        <button type="button" class="chip" data-dist-min="0" data-dist-max="25">≤ 25</button>
+                                        <button type="button" class="chip" data-dist-min="0" data-dist-max="50">≤ 50</button>
+                                        <button type="button" class="chip" data-dist-min="0" data-dist-max="100">≤ 100</button>
+                                        <button type="button" class="chip" data-dist-min="0" data-dist-max="200">≤ 200</button>
+                                        <button type="button" class="chip" data-dist-min="200" data-dist-max="">&gt; 200</button>
+                                    </div>
+                                </div>
+
+                                <div class="filter-group">
+                                    <span class="filter-label" data-i18n="filterCostRange">Valor de propuesta (USD)</span>
+                                    <div class="range-inputs">
+                                        <input type="number" id="mapCostMin" class="compact-control" min="0" step="10000" placeholder="Mín $" data-i18n-placeholder="costMinPlaceholder" aria-label="Valor mínimo">
+                                        <span class="range-sep">–</span>
+                                        <input type="number" id="mapCostMax" class="compact-control" min="0" step="10000" placeholder="Máx $" data-i18n-placeholder="costMaxPlaceholder" aria-label="Valor máximo">
+                                    </div>
+                                    <div class="preset-chips" data-preset-group="cost">
+                                        <button type="button" class="chip active" data-cost-min="" data-cost-max="" data-i18n="presetAllCost">Todos</button>
+                                        <button type="button" class="chip" data-cost-min="0" data-cost-max="100000">&lt; $100K</button>
+                                        <button type="button" class="chip" data-cost-min="100000" data-cost-max="500000">$100K–$500K</button>
+                                        <button type="button" class="chip" data-cost-min="500000" data-cost-max="1000000">$500K–$1M</button>
+                                        <button type="button" class="chip" data-cost-min="1000000" data-cost-max="">≥ $1M</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="map-summary-bar">
-                            <div class="map-metrics" id="mapMetrics">
-                                <span class="map-metric-pill" id="mapMetricCount">📍 Proyectos: 0</span>
-                                <span class="map-metric-pill" id="mapMetricValue">💰 Valor: $0</span>
-                                <span class="map-metric-pill" id="mapMetricAvgDist">📏 Dist. prom.: —</span>
-                            </div>
-                            <div class="map-actions">
-                                <button type="button" id="mapFitBoundsBtn" class="map-btn">🎯 Ajustar vista</button>
-                                <button type="button" id="mapResetFiltersBtn" class="map-btn map-btn-secondary">↺ Limpiar filtros</button>
+                            <div class="toolbar-metrics" id="mapMetrics">
+                                <span class="metric-pill" id="mapMetricCount">📍 Proyectos: 0</span>
+                                <span class="metric-pill" id="mapMetricValue">💰 Valor: $0</span>
+                                <span class="metric-pill" id="mapMetricAvgDist">📏 Dist. prom.: —</span>
                             </div>
                         </div>
 
@@ -233,18 +414,18 @@
                         </div>
 
                         <div class="map-legend" aria-label="Leyenda del mapa">
-                            <span class="map-legend-item"><span class="map-dot map-dot-origin"></span>Origen</span>
+                            <span class="map-legend-item"><span class="map-dot map-dot-origin"></span><span data-i18n="legendOrigin">Origen</span></span>
                             <span class="map-legend-item"><span class="map-dot map-dot-tier1"></span>&lt; $100K</span>
                             <span class="map-legend-item"><span class="map-dot map-dot-tier2"></span>$100K – $500K</span>
                             <span class="map-legend-item"><span class="map-dot map-dot-tier3"></span>$500K – $1M</span>
                             <span class="map-legend-item"><span class="map-dot map-dot-tier4"></span>≥ $1M</span>
-                            <span class="map-legend-item"><span class="map-dot map-dot-unknown"></span>Sin valor</span>
+                            <span class="map-legend-item"><span class="map-dot map-dot-unknown"></span><span data-i18n="legendNoValue">Sin valor</span></span>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <div class="loading" id="loading" role="status" aria-live="polite">Loading data...</div>
+            <div class="loading" id="loading" role="status" aria-live="polite" data-i18n="loading">Cargando datos...</div>
         </main>
     </div>
 

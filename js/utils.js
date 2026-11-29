@@ -171,11 +171,93 @@ function createDocumentLinks(project, columnsToShow = CONFIG.LINK_COLUMNS) {
 }
 
 /**
- * Formatea un nombre de mes a partir de índice
+ * Formatea un nombre de mes a partir de índice respetando el idioma activo
  */
 function getMonthName(monthIndex) {
-    const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    return months[monthIndex] || '';
+    const months = typeof t === 'function'
+        ? t('months')
+        : ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    return (Array.isArray(months) && months[monthIndex]) || '';
+}
+
+/**
+ * Formatea un Date local como YYYY-MM-DD para inputs type="date"
+ */
+function formatIsoDate(date) {
+    if (!(date instanceof Date) || isNaN(date.getTime())) return '';
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+/**
+ * Convierte un valor YYYY-MM-DD de input date a límite local inicio/fin de día
+ */
+function parseDateBoundary(isoStr, endOfDay = false) {
+    if (typeof isoStr !== 'string' || !isoStr.trim()) return null;
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoStr.trim());
+    if (!match) return null;
+    const year = parseInt(match[1], 10);
+    const month = parseInt(match[2], 10) - 1;
+    const day = parseInt(match[3], 10);
+    return endOfDay
+        ? new Date(year, month, day, 23, 59, 59, 999)
+        : new Date(year, month, day, 0, 0, 0, 0);
+}
+
+/**
+ * Calcula el rango de fechas YYYY-MM-DD para un preset rápido
+ */
+function computeDatePresetRange(preset) {
+    const now = new Date();
+    if (preset === 'all') return { min: '', max: '' };
+
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (preset === '30d') {
+        start.setDate(start.getDate() - 30);
+    } else if (preset === '90d') {
+        start.setDate(start.getDate() - 90);
+    } else if (preset === '1y') {
+        start.setFullYear(start.getFullYear() - 1);
+    } else if (preset === 'ytd') {
+        start.setMonth(0, 1);
+    } else {
+        return { min: '', max: '' };
+    }
+
+    return { min: formatIsoDate(start), max: '' };
+}
+
+/**
+ * Lee un número desde un input HTML por ID (o null si está vacío/inválido)
+ */
+function parseOptionalNumberInput(inputId) {
+    const el = document.getElementById(inputId);
+    if (!el) return null;
+    const raw = el.value.trim();
+    if (raw === '') return null;
+    const val = Number(raw);
+    return Number.isFinite(val) ? val : null;
+}
+
+/**
+ * Actualiza un badge de contador de filtros activos y el estado visual del botón
+ */
+function updateFilterCountBadge(badgeId, toggleBtnId, activeCount) {
+    const badge = document.getElementById(badgeId);
+    const btn = document.getElementById(toggleBtnId);
+    if (badge) {
+        if (activeCount > 0) {
+            badge.textContent = String(activeCount);
+            badge.hidden = false;
+        } else {
+            badge.hidden = true;
+        }
+    }
+    if (btn) {
+        btn.classList.toggle('has-active', activeCount > 0);
+    }
 }
 
 /**

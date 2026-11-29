@@ -1,7 +1,9 @@
-// Mapa interactivo de proyectos apostados con filtros por GC, distancia y valor de propuesta
+// Mapa interactivo gratuito (Híbrido Satélite + Calles) con filtros desplegables por GC, fechas, distancia y valor
 
 const MAP_STATE = {
     map: null,
+    layerControl: null,
+    baseLayers: null,
     clusterGroup: null,
     originLayer: null,
     ringsLayer: null,
@@ -20,6 +22,8 @@ const MAP_STATE = {
     },
     filters: {
         gc: '',
+        dateMin: '',
+        dateMax: '',
         distMin: null,
         distMax: null,
         costMin: null,
@@ -191,7 +195,7 @@ async function processMissingGeocodes(missingEntries) {
     for (let i = 0; i < toProcess.length; i++) {
         const { key, raw } = toProcess[i];
         if (statusEl) {
-            statusEl.textContent = `Geocodificando nuevas ubicaciones (${i + 1}/${toProcess.length})...`;
+            statusEl.textContent = t('mapGeocoding', { done: i + 1, total: toProcess.length });
         }
 
         const coords = await geocodeAddressLive(raw);
@@ -234,6 +238,29 @@ function getColorForProposalValue(value) {
 }
 
 /**
+ * Actualiza el control de capas de Leaflet cuando cambia el idioma
+ */
+function refreshMapLayerControlLabels() {
+    if (!MAP_STATE.map || !MAP_STATE.baseLayers) return;
+
+    if (MAP_STATE.layerControl) {
+        MAP_STATE.map.removeControl(MAP_STATE.layerControl);
+    }
+
+    const { hybrid, osm, dark, satellite } = MAP_STATE.baseLayers;
+    MAP_STATE.layerControl = L.control.layers(
+        {
+            [t('mapLayerHybrid')]: hybrid,
+            [t('mapLayerOSM')]: osm,
+            [t('mapLayerDark')]: dark,
+            [t('mapLayerSat')]: satellite
+        },
+        null,
+        { position: 'topright' }
+    ).addTo(MAP_STATE.map);
+}
+
+/**
  * Crea la instancia de Leaflet la primera vez que el contenedor es visible
  */
 function ensureLeafletMap() {
@@ -241,7 +268,7 @@ function ensureLeafletMap() {
     if (!mapEl) return false;
 
     if (typeof L === 'undefined') {
-        mapEl.innerHTML = '<div class="no-results">No se pudo cargar la librería del mapa (Leaflet). Verifica tu conexión a internet.</div>';
+        mapEl.innerHTML = `<div class="no-results">${escapeHtml(t('mapLeafletError'))}</div>`;
         return false;
     }
 
@@ -254,7 +281,7 @@ function ensureLeafletMap() {
     }
 
     // Capas 100% gratuitas sin API key
-    const hybridLayer = L.layerGroup([
+    const hybrid = L.layerGroup([
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
             attribution: 'Imagery &copy; Esri',
             maxZoom: 19
@@ -270,18 +297,18 @@ function ensureLeafletMap() {
         })
     ]);
 
-    const osmStreetsTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 19
     });
 
-    const darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    const dark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; OpenStreetMap &copy; CARTO',
         subdomains: 'abcd',
         maxZoom: 19
     });
 
-    const satelliteOnlyTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Imagery &copy; Esri',
         maxZoom: 19
     });
@@ -289,20 +316,13 @@ function ensureLeafletMap() {
     const map = L.map(mapEl, {
         center: [MAP_STATE.origin.lat, MAP_STATE.origin.lng],
         zoom: CONFIG.MAP_CONFIG.defaultZoom,
-        layers: [hybridLayer],
+        layers: [hybrid],
         zoomControl: true
     });
 
-    L.control.layers(
-        {
-            'Híbrido (Satélite + Calles)': hybridLayer,
-            'Calles (OpenStreetMap)': osmStreetsTiles,
-            'Mapa Oscuro': darkTiles,
-            'Solo Satélite': satelliteOnlyTiles
-        },
-        null,
-        { position: 'topright' }
-    ).addTo(map);
+    MAP_STATE.baseLayers = { hybrid, osm, dark, satellite };
+    MAP_STATE.map = map;
+    refreshMapLayerControlLabels();
 
     const clusterGroup = typeof L.markerClusterGroup === 'function'
         ? L.markerClusterGroup({
@@ -331,7 +351,6 @@ function ensureLeafletMap() {
         setCustomOrigin(lat, lng);
     });
 
-    MAP_STATE.map = map;
     MAP_STATE.clusterGroup = clusterGroup;
     MAP_STATE.ringsLayer = ringsLayer;
     MAP_STATE.originLayer = originLayer;
@@ -340,9 +359,25 @@ function ensureLeafletMap() {
     // Recalcular tamaño tras la animación fadeIn de la pestaña
     setTimeout(() => {
         if (MAP_STATE.map) MAP_STATE.map.invalidateSize();
-    }, 380);
+    }, 320);
 
     return true;
+}
+
+/**
+ * Devuelve la etiqueta traducida del punto de origen activo
+ */
+function getActiveOriginDisplayLabel() {
+    if (MAP_STATE.origin.key === 'palm_coast') {
+        return t('originPalmCoast');
+    }
+    if (MAP_STATE.origin.key === 'custom') {
+        return t('originCustomLabel', {
+            lat: MAP_STATE.origin.lat.toFixed(3),
+            lng: MAP_STATE.origin.lng.toFixed(3)
+        });
+    }
+    return MAP_STATE.origin.label;
 }
 
 /**
@@ -351,7 +386,7 @@ function ensureLeafletMap() {
 function setCustomOrigin(lat, lng) {
     MAP_STATE.origin = {
         key: 'custom',
-        label: `Personalizado (${lat.toFixed(3)}, ${lng.toFixed(3)})`,
+        label: t('originCustomLabel', { lat: lat.toFixed(3), lng: lng.toFixed(3) }),
         lat: Number(lat.toFixed(5)),
         lng: Number(lng.toFixed(5))
     };
@@ -375,6 +410,19 @@ function setCustomOrigin(lat, lng) {
 }
 
 /**
+ * Cuenta cuántos filtros activos hay en el mapa
+ */
+function countActiveMapFilters() {
+    const f = MAP_STATE.filters;
+    let count = 0;
+    if (f.gc) count += 1;
+    if (f.dateMin || f.dateMax) count += 1;
+    if (f.distMin !== null || f.distMax !== null) count += 1;
+    if (f.costMin !== null || f.costMax !== null) count += 1;
+    return count;
+}
+
+/**
  * Pobla el selector de General Contractors con los GCs de proyectos apostados
  */
 function populateMapContractorFilter() {
@@ -386,7 +434,7 @@ function populateMapContractorFilter() {
 
     DATA_STATE.estimatedData.forEach(project => {
         const raw = project['General Contractor'];
-        const name = (typeof raw === 'string' ? raw.trim() : '') || 'Sin asignar';
+        const name = (typeof raw === 'string' ? raw.trim() : '') || t('unassigned');
         counts.set(name, (counts.get(name) || 0) + 1);
     });
 
@@ -398,7 +446,7 @@ function populateMapContractorFilter() {
 
     const allOption = document.createElement('option');
     allOption.value = '';
-    allOption.textContent = `Todos los GCs (${sortedGCs.length})`;
+    allOption.textContent = `${t('allGCs')} (${sortedGCs.length})`;
     gcSelect.appendChild(allOption);
 
     sortedGCs.forEach(([name, count]) => {
@@ -417,30 +465,19 @@ function populateMapContractorFilter() {
 }
 
 /**
- * Lee un número no negativo desde un input HTML (o null si está vacío/inválido)
+ * Sincroniza el estado visual activo de los chips de preset numéricos
  */
-function parseOptionalNumberInput(inputId) {
-    const el = document.getElementById(inputId);
-    if (!el) return null;
-    const raw = el.value.trim();
-    if (raw === '') return null;
-    const val = Number(raw);
-    return Number.isFinite(val) ? val : null;
-}
-
-/**
- * Sincroniza el estado visual activo de los chips de preset con los inputs actuales
- */
-function syncPresetChips(groupName, minVal, maxVal) {
-    const container = document.querySelector(`.map-presets[data-preset-group="${groupName}"]`);
+function syncNumericPresetChips(groupName, minVal, maxVal) {
+    const container = document.querySelector(`.preset-chips[data-preset-group="${groupName}"]`);
     if (!container) return;
 
     const minStr = minVal === null ? '' : String(minVal);
     const maxStr = maxVal === null ? '' : String(maxVal);
-    const minAttr = groupName === 'distance' ? 'data-dist-min' : 'data-cost-min';
-    const maxAttr = groupName === 'distance' ? 'data-dist-max' : 'data-cost-max';
+    const isDist = groupName === 'distance' || groupName === 'est-dist';
+    const minAttr = isDist ? 'data-dist-min' : 'data-cost-min';
+    const maxAttr = isDist ? 'data-dist-max' : 'data-cost-max';
 
-    container.querySelectorAll('.map-chip').forEach(chip => {
+    container.querySelectorAll('.chip').forEach(chip => {
         const chipMin = chip.getAttribute(minAttr) || '';
         const chipMax = chip.getAttribute(maxAttr) || '';
         chip.classList.toggle('active', chipMin === minStr && chipMax === maxStr);
@@ -448,18 +485,45 @@ function syncPresetChips(groupName, minVal, maxVal) {
 }
 
 /**
- * Lee todos los filtros del DOM y vuelve a renderizar los marcadores
+ * Sincroniza el estado visual activo de los chips de preset de fechas
  */
-function applyMapFiltersFromUI(shouldFitBounds = false) {
+function syncDatePresetChips(groupName, dateMin, dateMax, explicitPreset = null) {
+    const container = document.querySelector(`.preset-chips[data-preset-group="${groupName}"]`);
+    if (!container) return;
+
+    container.querySelectorAll('.chip').forEach(chip => {
+        const preset = chip.getAttribute('data-date-preset');
+        if (explicitPreset) {
+            chip.classList.toggle('active', preset === explicitPreset);
+        } else if (!dateMin && !dateMax) {
+            chip.classList.toggle('active', preset === 'all');
+        } else {
+            chip.classList.remove('active');
+        }
+    });
+}
+
+/**
+ * Lee todos los filtros del DOM del mapa y vuelve a renderizar los marcadores
+ */
+function applyMapFiltersFromUI(shouldFitBounds = false, datePreset = null) {
     const gcSelect = document.getElementById('mapFilterGC');
+    const dateMinEl = document.getElementById('mapDateMin');
+    const dateMaxEl = document.getElementById('mapDateMax');
+
     MAP_STATE.filters.gc = gcSelect ? gcSelect.value : '';
+    MAP_STATE.filters.dateMin = dateMinEl ? dateMinEl.value : '';
+    MAP_STATE.filters.dateMax = dateMaxEl ? dateMaxEl.value : '';
     MAP_STATE.filters.distMin = parseOptionalNumberInput('mapDistMin');
     MAP_STATE.filters.distMax = parseOptionalNumberInput('mapDistMax');
     MAP_STATE.filters.costMin = parseOptionalNumberInput('mapCostMin');
     MAP_STATE.filters.costMax = parseOptionalNumberInput('mapCostMax');
 
-    syncPresetChips('distance', MAP_STATE.filters.distMin, MAP_STATE.filters.distMax);
-    syncPresetChips('cost', MAP_STATE.filters.costMin, MAP_STATE.filters.costMax);
+    syncDatePresetChips('date', MAP_STATE.filters.dateMin, MAP_STATE.filters.dateMax, datePreset);
+    syncNumericPresetChips('distance', MAP_STATE.filters.distMin, MAP_STATE.filters.distMax);
+    syncNumericPresetChips('cost', MAP_STATE.filters.costMin, MAP_STATE.filters.costMax);
+
+    updateFilterCountBadge('mapFilterBadge', 'mapToggleFiltersBtn', countActiveMapFilters());
 
     renderMap({ preserveView: !shouldFitBounds, refreshOptions: false });
 }
@@ -473,16 +537,18 @@ function buildMarkerPopupHtml(group) {
         0
     );
     const hasAnyValue = group.projects.some(item => item.cost !== null);
-    const projectWord = group.projects.length === 1 ? 'proyecto' : 'proyectos';
+    const projectWord = group.projects.length === 1
+        ? t('popupProjectSingle')
+        : t('popupProjectPlural');
 
     const itemsHtml = group.projects
         .map(item => {
-            const name = item.project['Project Name'] || Object.values(item.project)[0] || 'Sin título';
-            const gc = (item.project['General Contractor'] || '').trim() || 'Sin asignar';
+            const name = item.project['Project Name'] || Object.values(item.project)[0] || t('untitled');
+            const gc = (item.project['General Contractor'] || '').trim() || t('unassigned');
             const submissionDate = getSubmissionDate(item.project) || '—';
             const costDisplay = item.costRaw
                 ? escapeHtml(item.costRaw)
-                : (item.cost !== null ? escapeHtml(formatCurrency(item.cost)) : 'Sin valor');
+                : (item.cost !== null ? escapeHtml(formatCurrency(item.cost)) : escapeHtml(t('popupNoValue')));
 
             const links = [];
             ['Proposal', 'Plans'].forEach(col => {
@@ -497,9 +563,9 @@ function buildMarkerPopupHtml(group) {
             return `
                 <div class="map-popup-item">
                     <div class="map-popup-project">${escapeHtml(name)}</div>
-                    <div class="map-popup-row"><strong>GC:</strong> ${escapeHtml(gc)}</div>
-                    <div class="map-popup-row"><strong>Propuesta:</strong> ${costDisplay}</div>
-                    <div class="map-popup-row"><strong>Enviado:</strong> ${escapeHtml(submissionDate)}</div>
+                    <div class="map-popup-row"><strong>${escapeHtml(t('popupGC'))}:</strong> ${escapeHtml(gc)}</div>
+                    <div class="map-popup-row"><strong>${escapeHtml(t('popupProposal'))}:</strong> ${costDisplay}</div>
+                    <div class="map-popup-row"><strong>${escapeHtml(t('popupSubmitted'))}:</strong> ${escapeHtml(submissionDate)}</div>
                     ${links.length > 0 ? `<div class="map-popup-links">${links.join('')}</div>` : ''}
                 </div>
             `;
@@ -512,7 +578,7 @@ function buildMarkerPopupHtml(group) {
                 <div class="map-popup-address">${escapeHtml(group.address)}</div>
                 <div class="map-popup-meta">
                     <span>📍 ${group.distance.toFixed(1)} mi</span>
-                    <span>📋 ${group.projects.length} ${projectWord}</span>
+                    <span>📋 ${group.projects.length} ${escapeHtml(projectWord)}</span>
                     ${hasAnyValue && group.projects.length > 1 ? `<span>💰 ${escapeHtml(formatCurrency(totalValue))}</span>` : ''}
                 </div>
             </div>
@@ -530,11 +596,12 @@ function renderOriginAndRings() {
     MAP_STATE.originLayer.clearLayers();
     MAP_STATE.ringsLayer.clearLayers();
 
-    const { lat, lng, label } = MAP_STATE.origin;
+    const { lat, lng } = MAP_STATE.origin;
+    const displayLabel = getActiveOriginDisplayLabel();
 
     const originIcon = L.divIcon({
         className: 'pcm-pin-wrapper',
-        html: '<div class="pcm-origin-pin" title="Punto de origen">🏢</div>',
+        html: `<div class="pcm-origin-pin" title="${escapeHtml(t('legendOrigin'))}">🏢</div>`,
         iconSize: [30, 30],
         iconAnchor: [15, 15]
     });
@@ -542,8 +609,8 @@ function renderOriginAndRings() {
     L.marker([lat, lng], { icon: originIcon, zIndexOffset: 1000 })
         .bindPopup(
             `<div class="map-popup-header" style="border:none;margin:0;padding:0;">
-                <div class="map-popup-address">🏢 Origen de distancia</div>
-                <div class="map-popup-row" style="margin-top:4px;">${escapeHtml(label)}</div>
+                <div class="map-popup-address">${escapeHtml(t('popupOriginTitle'))}</div>
+                <div class="map-popup-row" style="margin-top:4px;">${escapeHtml(displayLabel)}</div>
             </div>`
         )
         .addTo(MAP_STATE.originLayer);
@@ -558,7 +625,7 @@ function renderOriginAndRings() {
             weight: 2,
             dashArray: '6 6',
             fillColor: '#10b981',
-            fillOpacity: 0.06,
+            fillOpacity: 0.08,
             interactive: false
         }).addTo(MAP_STATE.ringsLayer);
     }
@@ -602,7 +669,7 @@ function fitMapToVisibleMarkers() {
 }
 
 /**
- * Actualiza las métricas resumidas arriba del mapa
+ * Actualiza las métricas resumidas del mapa
  */
 function updateMapMetrics({ visibleProjects, totalEstimated, missingLocationCount }) {
     const countEl = document.getElementById('mapMetricCount');
@@ -619,19 +686,22 @@ function updateMapMetrics({ visibleProjects, totalEstimated, missingLocationCoun
         : null;
 
     if (countEl) {
-        const suffix = missingLocationCount > 0 ? ` (${missingLocationCount} sin dirección)` : '';
-        countEl.textContent = `📍 Proyectos en mapa: ${shownCount} / ${totalEstimated}${suffix}`;
+        const suffix = missingLocationCount > 0
+            ? t('mapMetricNoAddr', { count: missingLocationCount })
+            : '';
+        countEl.textContent = `📍 ${t('mapMetricProjects', { shown: shownCount, total: totalEstimated })}${suffix}`;
     }
 
     if (valueEl) {
-        valueEl.textContent = `💰 Valor filtrado: ${formatCurrency(totalValue)}`;
+        valueEl.textContent = `💰 ${t('mapMetricValue', { value: formatCurrency(totalValue) })}`;
     }
 
     if (avgDistEl) {
-        avgDistEl.textContent = avgDist !== null
-            ? `📏 Dist. prom.: ${avgDist.toFixed(1)} mi`
-            : '📏 Dist. prom.: —';
+        const distText = avgDist !== null ? `${avgDist.toFixed(1)} mi` : '—';
+        avgDistEl.textContent = `📏 ${t('mapMetricAvgDist', { dist: distText })}`;
     }
+
+    updateFilterCountBadge('mapFilterBadge', 'mapToggleFiltersBtn', countActiveMapFilters());
 }
 
 /**
@@ -651,11 +721,18 @@ function renderMap(options = {}) {
         return;
     }
 
+    if (refreshOptions) {
+        refreshMapLayerControlLabels();
+    }
+
     MAP_STATE.map.invalidateSize();
     renderOriginAndRings();
 
     const estimatedProjects = DATA_STATE.estimatedData || [];
-    const { gc, distMin, distMax, costMin, costMax } = MAP_STATE.filters;
+    const { gc, dateMin, dateMax, distMin, distMax, costMin, costMax } = MAP_STATE.filters;
+    const minDate = parseDateBoundary(dateMin, false);
+    const maxDate = parseDateBoundary(dateMax, true);
+    const hasDateFilter = minDate !== null || maxDate !== null;
     const hasCostFilter = costMin !== null || costMax !== null;
 
     const missingGeocodes = new Map();
@@ -684,10 +761,17 @@ function renderMap(options = {}) {
 
         const contractor = (typeof project['General Contractor'] === 'string'
             ? project['General Contractor'].trim()
-            : '') || 'Sin asignar';
+            : '') || t('unassigned');
 
         if (gc && contractor !== gc) {
             return;
+        }
+
+        if (hasDateFilter) {
+            const subDate = parseDate(getSubmissionDate(project));
+            if (!subDate) return;
+            if (minDate && subDate < minDate) return;
+            if (maxDate && subDate > maxDate) return;
         }
 
         const distance = haversineMiles(
@@ -790,7 +874,7 @@ function invalidateProjectMap() {
         MAP_STATE.map.invalidateSize();
         setTimeout(() => {
             if (MAP_STATE.map) MAP_STATE.map.invalidateSize();
-        }, 380);
+        }, 320);
     } else if (DATA_STATE.activeTab === 'analytics') {
         renderMap({ preserveView: false, refreshOptions: true });
     }
@@ -801,6 +885,8 @@ function invalidateProjectMap() {
  */
 function resetMapFilters() {
     const gcSelect = document.getElementById('mapFilterGC');
+    const dateMinEl = document.getElementById('mapDateMin');
+    const dateMaxEl = document.getElementById('mapDateMax');
     const distMinEl = document.getElementById('mapDistMin');
     const distMaxEl = document.getElementById('mapDistMax');
     const costMinEl = document.getElementById('mapCostMin');
@@ -808,6 +894,8 @@ function resetMapFilters() {
     const originSelect = document.getElementById('mapOriginSelect');
 
     if (gcSelect) gcSelect.value = '';
+    if (dateMinEl) dateMinEl.value = '';
+    if (dateMaxEl) dateMaxEl.value = '';
     if (distMinEl) distMinEl.value = '';
     if (distMaxEl) distMaxEl.value = '';
     if (costMinEl) costMinEl.value = '';
@@ -832,7 +920,7 @@ function resetMapFilters() {
         pickBtn.setAttribute('aria-pressed', 'false');
     }
 
-    applyMapFiltersFromUI(true);
+    applyMapFiltersFromUI(true, 'all');
 }
 
 /**
@@ -841,9 +929,13 @@ function resetMapFilters() {
 function initMapControls() {
     if (MAP_STATE.controlsBound) return;
 
+    const toggleBtn = document.getElementById('mapToggleFiltersBtn');
+    const drawer = document.getElementById('mapFiltersPanel');
     const gcSelect = document.getElementById('mapFilterGC');
     const originSelect = document.getElementById('mapOriginSelect');
     const pickOriginBtn = document.getElementById('mapPickOriginBtn');
+    const dateMinEl = document.getElementById('mapDateMin');
+    const dateMaxEl = document.getElementById('mapDateMax');
     const distMinEl = document.getElementById('mapDistMin');
     const distMaxEl = document.getElementById('mapDistMax');
     const costMinEl = document.getElementById('mapCostMin');
@@ -855,13 +947,24 @@ function initMapControls() {
 
     MAP_STATE.controlsBound = true;
 
+    // Botón desplegable "Filtros" del mapa
+    if (toggleBtn && drawer) {
+        toggleBtn.addEventListener('click', () => {
+            const willOpen = drawer.hidden;
+            drawer.hidden = !willOpen;
+            toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            setTimeout(() => {
+                if (MAP_STATE.map) MAP_STATE.map.invalidateSize();
+            }, 60);
+        });
+    }
+
     gcSelect.addEventListener('change', () => applyMapFiltersFromUI(true));
 
     if (originSelect) {
         originSelect.addEventListener('change', () => {
             const key = originSelect.value;
             if (key === 'custom') {
-                // Activar modo selección en mapa si el usuario escoge "Punto personalizado"
                 toggleOriginPicker(true);
                 return;
             }
@@ -889,13 +992,19 @@ function initMapControls() {
             pickOriginBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
         }
         if (next) {
-            showNotification('📍 Origen personalizado', 'Haz clic en cualquier punto del mapa para establecer el nuevo origen.');
+            showNotification(t('notifPickOriginTitle'), t('notifPickOriginBody'));
         }
     }
 
     if (pickOriginBtn) {
         pickOriginBtn.addEventListener('click', () => toggleOriginPicker());
     }
+
+    [dateMinEl, dateMaxEl].forEach(input => {
+        if (input) {
+            input.addEventListener('change', () => applyMapFiltersFromUI(true, null));
+        }
+    });
 
     const debouncedRangeUpdate = debounce(() => applyMapFiltersFromUI(false), 200);
     [distMinEl, distMaxEl, costMinEl, costMaxEl].forEach(input => {
@@ -904,11 +1013,25 @@ function initMapControls() {
         }
     });
 
+    // Presets de fecha
+    const datePresetContainer = document.querySelector('.preset-chips[data-preset-group="date"]');
+    if (datePresetContainer) {
+        datePresetContainer.addEventListener('click', event => {
+            const chip = event.target.closest('.chip');
+            if (!chip) return;
+            const preset = chip.getAttribute('data-date-preset') || 'all';
+            const range = computeDatePresetRange(preset);
+            if (dateMinEl) dateMinEl.value = range.min;
+            if (dateMaxEl) dateMaxEl.value = range.max;
+            applyMapFiltersFromUI(true, preset);
+        });
+    }
+
     // Presets de distancia
-    const distPresetContainer = document.querySelector('.map-presets[data-preset-group="distance"]');
+    const distPresetContainer = document.querySelector('.preset-chips[data-preset-group="distance"]');
     if (distPresetContainer) {
         distPresetContainer.addEventListener('click', event => {
-            const chip = event.target.closest('.map-chip');
+            const chip = event.target.closest('.chip');
             if (!chip) return;
             if (distMinEl) distMinEl.value = chip.getAttribute('data-dist-min') || '';
             if (distMaxEl) distMaxEl.value = chip.getAttribute('data-dist-max') || '';
@@ -917,10 +1040,10 @@ function initMapControls() {
     }
 
     // Presets de valor de propuesta
-    const costPresetContainer = document.querySelector('.map-presets[data-preset-group="cost"]');
+    const costPresetContainer = document.querySelector('.preset-chips[data-preset-group="cost"]');
     if (costPresetContainer) {
         costPresetContainer.addEventListener('click', event => {
-            const chip = event.target.closest('.map-chip');
+            const chip = event.target.closest('.chip');
             if (!chip) return;
             if (costMinEl) costMinEl.value = chip.getAttribute('data-cost-min') || '';
             if (costMaxEl) costMaxEl.value = chip.getAttribute('data-cost-max') || '';

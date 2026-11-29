@@ -1,4 +1,4 @@
-// Gestión de datos
+// Gestión de datos y filtros de proyectos
 
 // Índice de búsqueda en memoria (no modifica las columnas del proyecto)
 const SEARCH_INDEX = new WeakMap();
@@ -18,6 +18,16 @@ const DATA_STATE = {
         pending: true,
         estimated: true,
         analytics: true
+    },
+    estimatedFilters: {
+        gc: '',
+        dateMin: '',
+        dateMax: '',
+        costMin: null,
+        costMax: null,
+        distMin: null,
+        distMax: null,
+        sortBy: 'date_desc'
     }
 };
 
@@ -55,39 +65,213 @@ function indexProjectsForSearch(projects) {
 }
 
 /**
- * Ordena proyectos estimados por Submission Date (más reciente primero)
+ * Ordena proyectos estimados según el criterio activo
  */
-function sortEstimatedProjects(projects) {
-    const withTimestamps = projects.map(project => {
+function sortEstimatedProjects(projects, sortBy = 'date_desc') {
+    const decorated = projects.map(project => {
         const date = parseDate(getSubmissionDate(project));
+        const cost = parseProposalCost(getProjectCostRaw(project));
+        const name = (project['Project Name'] || Object.values(project)[0] || '').trim().toLowerCase();
         return {
             project,
-            time: date ? date.getTime() : -Infinity
+            time: date ? date.getTime() : null,
+            cost,
+            name
         };
     });
 
-    withTimestamps.sort((a, b) => b.time - a.time);
-    return withTimestamps.map(entry => entry.project);
+    decorated.sort((a, b) => {
+        if (sortBy === 'date_asc') {
+            const ta = a.time !== null ? a.time : Infinity;
+            const tb = b.time !== null ? b.time : Infinity;
+            return ta - tb;
+        }
+        if (sortBy === 'cost_desc') {
+            const ca = a.cost !== null ? a.cost : -Infinity;
+            const cb = b.cost !== null ? b.cost : -Infinity;
+            return cb - ca;
+        }
+        if (sortBy === 'cost_asc') {
+            const ca = a.cost !== null ? a.cost : Infinity;
+            const cb = b.cost !== null ? b.cost : Infinity;
+            return ca - cb;
+        }
+        if (sortBy === 'name_asc') {
+            return a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
+        }
+        // Por defecto: date_desc (más reciente primero)
+        const ta = a.time !== null ? a.time : -Infinity;
+        const tb = b.time !== null ? b.time : -Infinity;
+        return tb - ta;
+    });
+
+    return decorated.map(entry => entry.project);
 }
 
 /**
- * Filtra los datos actuales usando el término de búsqueda activo
+ * Calcula la distancia en millas de un proyecto al origen por defecto (Palm Coast HQ) usando caché disponible
+ */
+function getEstimatedProjectDistanceMiles(project) {
+    const rawLocation = project['Location'] || project['City'] || project['Address'] || '';
+    const clean = typeof rawLocation === 'string' ? rawLocation.replace(/\s+/g, ' ').trim() : '';
+    if (!clean) return null;
+
+    let coords = null;
+    if (typeof resolveLocationSync === 'function') {
+        if (typeof hydrateGeocodeCache === 'function') hydrateGeocodeCache();
+        coords = resolveLocationSync(clean);
+    } else if (typeof PRECOMPUTED_GEOCODES === 'object' && PRECOMPUTED_GEOCODES !== null) {
+        const key = normalizeLocationKey(clean);
+        const pair = PRECOMPUTED_GEOCODES[key];
+        if (Array.isArray(pair) && pair.length === 2) {
+            coords = { lat: pair[0], lng: pair[1] };
+        }
+    }
+
+    if (!coords) return null;
+    const origin = CONFIG.MAP_CONFIG.origins[CONFIG.MAP_CONFIG.defaultOriginKey];
+    return haversineMiles(origin.lat, origin.lng, coords.lat, coords.lng);
+}
+
+/**
+ * Cuenta cuántos filtros activos hay en la pestaña Estimados y Apostados
+ */
+function countActiveEstimatedFilters() {
+    const f = DATA_STATE.estimatedFilters;
+    let count = 0;
+    if (f.gc) count += 1;
+    if (f.dateMin || f.dateMax) count += 1;
+    if (f.costMin !== null || f.costMax !== null) count += 1;
+    if (f.distMin !== null || f.distMax !== null) count += 1;
+    return count;
+}
+
+/**
+ * Pobla el selector de GC de la sección Estimados y Apostados
+ */
+function populateEstimatedFilterOptions() {
+    const gcSelect = document.getElementById('estFilterGC');
+    if (!gcSelect) return;
+
+    const prev = DATA_STATE.estimatedFilters.gc;
+    const counts = new Map();
+
+    DATA_STATE.estimatedData.forEach(project => {
+        const raw = project['General Contractor'];
+        const name = (typeof raw === 'string' ? raw.trim() : '') || t('unassigned');
+        counts.set(name, (counts.get(name) || 0) + 1);
+    });
+
+    const sorted = Array.from(counts.entries()).sort((a, b) =>
+        a[0].localeCompare(b[0], 'en', { sensitivity: 'base' })
+    );
+
+    gcSelect.textContent = '';
+
+    const allOption = document.createElement('option');
+    allOption.value = '';
+    allOption.textContent = `${t('allGCs')} (${sorted.length})`;
+    gcSelect.appendChild(allOption);
+
+    sorted.forEach(([name, count]) => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = `${name} (${count})`;
+        gcSelect.appendChild(opt);
+    });
+
+    if (prev && counts.has(prev)) {
+        gcSelect.value = prev;
+    } else {
+        gcSelect.value = '';
+        DATA_STATE.estimatedFilters.gc = '';
+    }
+}
+
+/**
+ * Actualiza los contadores y badge de filtros de Estimados y Apostados
+ */
+function updateEstimatedSummary() {
+    const countEl = document.getElementById('estMetricCount');
+    const valueEl = document.getElementById('estMetricValue');
+
+    const shown = DATA_STATE.filteredEstimatedData.length;
+    const total = DATA_STATE.estimatedData.length;
+    const totalValue = DATA_STATE.filteredEstimatedData.reduce((sum, project) => {
+        const cost = parseProposalCost(getProjectCostRaw(project));
+        return sum + (cost !== null ? cost : 0);
+    }, 0);
+
+    if (countEl) {
+        countEl.textContent = `📋 ${t('estShown', { shown, total })}`;
+    }
+    if (valueEl) {
+        valueEl.textContent = `💰 ${t('estTotalValue', { value: formatCurrency(totalValue) })}`;
+    }
+
+    updateFilterCountBadge('estFilterBadge', 'estToggleFiltersBtn', countActiveEstimatedFilters());
+}
+
+/**
+ * Filtra los datos actuales usando búsqueda global + filtros específicos de Estimados y Apostados
  */
 function applySearchFilter(shouldRender = true) {
     const searchInput = document.getElementById('searchInput');
     const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
 
+    // 1. Pendientes: búsqueda global
     if (!searchTerm) {
         DATA_STATE.filteredPendingData = [...DATA_STATE.pendingData];
-        DATA_STATE.filteredEstimatedData = [...DATA_STATE.estimatedData];
     } else {
         DATA_STATE.filteredPendingData = DATA_STATE.pendingData.filter(project =>
             (SEARCH_INDEX.get(project) || '').includes(searchTerm)
         );
-        DATA_STATE.filteredEstimatedData = DATA_STATE.estimatedData.filter(project =>
-            (SEARCH_INDEX.get(project) || '').includes(searchTerm)
-        );
     }
+
+    // 2. Estimados y Apostados: búsqueda global + filtros (GC, fechas, valor, distancia) + orden
+    const f = DATA_STATE.estimatedFilters;
+    const minDate = parseDateBoundary(f.dateMin, false);
+    const maxDate = parseDateBoundary(f.dateMax, true);
+    const hasDateFilter = minDate !== null || maxDate !== null;
+    const hasCostFilter = f.costMin !== null || f.costMax !== null;
+    const hasDistFilter = f.distMin !== null || f.distMax !== null;
+
+    const matchedEstimated = DATA_STATE.estimatedData.filter(project => {
+        if (searchTerm && !(SEARCH_INDEX.get(project) || '').includes(searchTerm)) {
+            return false;
+        }
+
+        if (f.gc) {
+            const rawGc = project['General Contractor'];
+            const gcName = (typeof rawGc === 'string' ? rawGc.trim() : '') || t('unassigned');
+            if (gcName !== f.gc) return false;
+        }
+
+        if (hasDateFilter) {
+            const subDate = parseDate(getSubmissionDate(project));
+            if (!subDate) return false;
+            if (minDate && subDate < minDate) return false;
+            if (maxDate && subDate > maxDate) return false;
+        }
+
+        if (hasCostFilter) {
+            const cost = parseProposalCost(getProjectCostRaw(project));
+            if (cost === null) return false;
+            if (f.costMin !== null && cost < f.costMin) return false;
+            if (f.costMax !== null && cost > f.costMax) return false;
+        }
+
+        if (hasDistFilter) {
+            const dist = getEstimatedProjectDistanceMiles(project);
+            if (dist === null) return false;
+            if (f.distMin !== null && dist < f.distMin) return false;
+            if (f.distMax !== null && dist > f.distMax) return false;
+        }
+
+        return true;
+    });
+
+    DATA_STATE.filteredEstimatedData = sortEstimatedProjects(matchedEstimated, f.sortBy);
 
     const mobile = isMobile();
     DATA_STATE.pendingDisplayCount = mobile
@@ -99,6 +283,8 @@ function applySearchFilter(shouldRender = true) {
 
     DATA_STATE.dirtyTabs.pending = true;
     DATA_STATE.dirtyTabs.estimated = true;
+
+    updateEstimatedSummary();
 
     if (shouldRender) {
         renderActiveTab();
@@ -139,7 +325,7 @@ async function loadData() {
         ]);
 
         const pendingProjects = parseCsvData(pendingText);
-        const estimatedProjects = sortEstimatedProjects(parseCsvData(estimatedText));
+        const estimatedProjects = sortEstimatedProjects(parseCsvData(estimatedText), 'date_desc');
 
         indexProjectsForSearch(pendingProjects);
         indexProjectsForSearch(estimatedProjects);
@@ -149,14 +335,15 @@ async function loadData() {
         DATA_STATE.lastIsMobile = isMobile();
         DATA_STATE.dirtyTabs.analytics = true;
 
+        populateEstimatedFilterOptions();
         applySearchFilter(false);
         updateHeaderStats();
         renderActiveTab();
 
-        showNotification('✅ Update', 'Los datos se han cargado correctamente');
+        showNotification(t('notifUpdatedTitle'), t('notifUpdatedBody'));
     } catch (error) {
         console.error('Error al cargar datos:', error);
-        showNotification('❌ Error', 'No se pudieron cargar los datos');
+        showNotification(t('notifErrorTitle'), t('notifErrorBody'));
     } finally {
         DATA_STATE.isLoading = false;
         if (loadingEl) loadingEl.style.display = 'none';
@@ -202,8 +389,8 @@ function updateHeaderStats() {
     const totalCount = pendingCount + estimatedCount;
 
     statsContainer.innerHTML = `
-        <div class="stat-badge">⏳ Pendientes: ${pendingCount}</div>
-        <div class="stat-badge">✅ Completados: ${estimatedCount}</div>
-        <div class="stat-badge">📊 Total: ${totalCount}</div>
+        <div class="stat-badge">⏳ ${escapeHtml(t('statPending'))}: ${pendingCount}</div>
+        <div class="stat-badge">✅ ${escapeHtml(t('statSubmitted'))}: ${estimatedCount}</div>
+        <div class="stat-badge">📊 ${escapeHtml(t('statTotal'))}: ${totalCount}</div>
     `;
 }

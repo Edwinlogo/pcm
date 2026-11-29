@@ -1,35 +1,69 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Página no encontrada (404) - Bid Dashboard | Palm Coast Masonry">
     <meta name="robots" content="noindex">
-    <title>404 - Página no encontrada | Bid Dashboard</title>
+    <title>404 - Bid Dashboard | Palm Coast Masonry</title>
+
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('pcm_theme');
+                if (savedTheme === 'light' || savedTheme === 'dark') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                }
+                var savedLang = localStorage.getItem('pcm_lang');
+                if (savedLang === 'es' || savedLang === 'en') {
+                    document.documentElement.setAttribute('lang', savedLang);
+                }
+            } catch (_) {}
+        })();
+    </script>
 
     <link rel="stylesheet" href="/css/styles.css">
 
     <style>
-        /* Fallback de tokens de marca y estilos dedicados para 404.html en cualquier ruta */
+        /* Tokens fallback y diseño dedicado para 404.html (modo oscuro y claro) */
         :root {
             --color-olive: #677737;
             --color-navy: #24485f;
             --color-accent: #10b981;
             --gradient-primary: linear-gradient(135deg, var(--color-olive) 0%, var(--color-navy) 100%);
             --gradient-bar: linear-gradient(90deg, var(--color-olive) 0%, var(--color-navy) 100%);
-            --surface-dark: rgba(30, 30, 40, 0.95);
-            --surface-subtle: rgba(20, 20, 30, 0.65);
+            --page-bg: linear-gradient(135deg, #162a38 0%, #24485f 45%, #374323 100%);
+            --surface-dark: rgba(24, 28, 38, 0.95);
+            --surface-subtle: rgba(16, 20, 28, 0.65);
+            --surface-hover: rgba(255, 255, 255, 0.14);
             --border-subtle: rgba(255, 255, 255, 0.1);
-            --text-primary: #ffffff;
-            --text-body: #e0e0e0;
-            --text-muted: #b0b0b0;
-            --text-dim: #999999;
-            --shadow-card: 0 15px 45px rgba(0, 0, 0, 0.55);
-            --shadow-olive: 0 5px 15px rgba(103, 119, 55, 0.4);
-            --radius-lg: 20px;
-            --radius-md: 15px;
-            --radius-pill: 30px;
-            --transition-fast: 0.25s ease;
+            --border-strong: rgba(255, 255, 255, 0.18);
+            --text-primary: #f8fafc;
+            --text-body: #e2e8f0;
+            --text-muted: #94a3b8;
+            --text-dim: #7c8aa0;
+            --text-on-brand: #ffffff;
+            --shadow-card: 0 15px 45px rgba(0, 0, 0, 0.5);
+            --shadow-olive: 0 4px 14px rgba(103, 119, 55, 0.35);
+            --code-gradient: linear-gradient(135deg, #ffffff 0%, #c8d89a 55%, #10b981 100%);
+            --radius-lg: 18px;
+            --radius-pill: 999px;
+            --transition-fast: 0.2s ease;
+        }
+
+        [data-theme="light"] {
+            --page-bg: linear-gradient(135deg, #e8eef2 0%, #f4f7f5 52%, #e9efe5 100%);
+            --surface-dark: rgba(255, 255, 255, 0.97);
+            --surface-subtle: #f1f5f9;
+            --surface-hover: #e2e8f0;
+            --border-subtle: rgba(15, 23, 42, 0.1);
+            --border-strong: rgba(15, 23, 42, 0.18);
+            --text-primary: #0f172a;
+            --text-body: #1e293b;
+            --text-muted: #475569;
+            --text-dim: #64748b;
+            --shadow-card: 0 12px 35px rgba(15, 23, 42, 0.12);
+            --code-gradient: linear-gradient(135deg, #24485f 0%, #677737 60%, #10b981 100%);
         }
 
         * {
@@ -39,10 +73,10 @@
         }
 
         body.error-page {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, var(--color-navy) 0%, var(--color-olive) 50%, var(--color-navy) 100%);
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            background: var(--page-bg);
             min-height: 100vh;
-            padding: 24px;
+            padding: 20px;
             color: var(--text-body);
             display: flex;
             align-items: center;
@@ -51,17 +85,17 @@
 
         .error-card {
             width: 100%;
-            max-width: 580px;
+            max-width: 540px;
             background: var(--surface-dark);
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(12px);
             border-radius: var(--radius-lg);
-            padding: 40px 34px 32px;
+            padding: 34px 30px 28px;
             box-shadow: var(--shadow-card);
             border: 1px solid var(--border-subtle);
             position: relative;
             overflow: hidden;
             text-align: center;
-            animation: fadeIn 0.35s ease;
+            animation: fadeIn 0.3s ease;
         }
 
         .error-card::before {
@@ -70,22 +104,48 @@
             top: 0;
             left: 0;
             right: 0;
-            height: 5px;
+            height: 4px;
             background: var(--gradient-bar);
+        }
+
+        .error-top-controls {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .error-mini-btn {
+            height: 32px;
+            padding: 0 10px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border-strong);
+            background: var(--surface-subtle);
+            color: var(--text-primary);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background var(--transition-fast);
+        }
+
+        .error-mini-btn:hover {
+            background: var(--surface-hover);
         }
 
         .error-brand {
             display: inline-flex;
             flex-direction: column;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             text-decoration: none;
             color: var(--text-primary);
-            margin-bottom: 22px;
+            margin-bottom: 18px;
+            margin-top: 12px;
         }
 
         .error-logo {
-            height: 92px;
+            height: 76px;
             width: auto;
             object-fit: contain;
             border-radius: 6px;
@@ -93,61 +153,60 @@
         }
 
         .error-brand-name {
-            font-size: 1.05em;
+            font-size: 0.98rem;
             font-weight: 700;
-            letter-spacing: 0.03em;
             color: var(--text-body);
         }
 
         .error-badge {
             display: inline-block;
             background: var(--gradient-primary);
-            color: var(--text-primary);
-            padding: 6px 16px;
+            color: var(--text-on-brand);
+            padding: 5px 14px;
             border-radius: var(--radius-pill);
-            font-size: 0.82em;
+            font-size: 0.78rem;
             font-weight: 600;
             box-shadow: var(--shadow-olive);
-            margin-bottom: 14px;
-        }
-
-        .error-code {
-            font-size: clamp(4.2rem, 13vw, 6.2rem);
-            font-weight: 800;
-            line-height: 1;
-            letter-spacing: -0.03em;
-            background: linear-gradient(135deg, #ffffff 0%, #c8d89a 55%, #10b981 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
             margin-bottom: 12px;
         }
 
+        .error-code {
+            font-size: clamp(3.8rem, 12vw, 5.6rem);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            background: var(--code-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+
         .error-title {
-            font-size: 1.55em;
+            font-size: 1.45rem;
             font-weight: 700;
             color: var(--text-primary);
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .error-description {
             color: var(--text-muted);
-            font-size: 0.98em;
-            line-height: 1.6;
-            max-width: 440px;
-            margin: 0 auto 20px;
+            font-size: 0.94rem;
+            line-height: 1.55;
+            max-width: 420px;
+            margin: 0 auto 18px;
         }
 
         .error-path {
             display: none;
             background: var(--surface-subtle);
             border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 9px 14px;
-            margin: 0 auto 24px;
+            border-radius: 8px;
+            padding: 7px 12px;
+            margin: 0 auto 20px;
             max-width: 100%;
             font-family: Consolas, 'Courier New', monospace;
-            font-size: 0.85em;
+            font-size: 0.82rem;
             color: var(--color-accent);
             overflow-wrap: anywhere;
         }
@@ -160,7 +219,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
         }
 
@@ -168,10 +227,10 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            padding: 13px 26px;
+            gap: 7px;
+            padding: 11px 22px;
             border-radius: var(--radius-pill);
-            font-size: 0.95em;
+            font-size: 0.9rem;
             font-weight: 600;
             font-family: inherit;
             text-decoration: none;
@@ -181,82 +240,58 @@
 
         .error-btn-primary {
             background: var(--gradient-primary);
-            color: var(--text-primary);
+            color: var(--text-on-brand);
             border: none;
             box-shadow: var(--shadow-olive);
         }
 
         .error-btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.45);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
         }
 
         .error-btn-secondary {
-            background: rgba(255, 255, 255, 0.08);
+            background: var(--surface-subtle);
             color: var(--text-body);
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            border: 1px solid var(--border-strong);
         }
 
         .error-btn-secondary:hover {
-            transform: translateY(-2px);
-            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
+            background: var(--surface-hover);
             color: var(--text-primary);
         }
 
         .error-footer {
-            margin-top: 28px;
-            padding-top: 16px;
+            margin-top: 24px;
+            padding-top: 14px;
             border-top: 1px solid var(--border-subtle);
-            font-size: 0.85em;
+            font-size: 0.8rem;
             color: var(--text-dim);
         }
 
         @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(12px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        @media (max-width: 600px) {
-            body.error-page {
-                padding: 14px;
-            }
-
-            .error-card {
-                padding: 30px 20px 24px;
-            }
-
-            .error-logo {
-                height: 68px;
-            }
-
-            .error-actions {
-                flex-direction: column;
-            }
-
-            .error-btn {
-                width: 100%;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                animation-duration: 0.01ms !important;
-                transition-duration: 0.01ms !important;
-            }
+        @media (max-width: 540px) {
+            body.error-page { padding: 12px; }
+            .error-card { padding: 48px 18px 22px; }
+            .error-logo { height: 60px; }
+            .error-actions { flex-direction: column; }
+            .error-btn { width: 100%; }
         }
     </style>
 </head>
 <body class="error-page">
     <main class="error-card" role="main">
-        <a href="/" class="error-brand" aria-label="Ir al inicio de Bid Dashboard">
+        <div class="error-top-controls">
+            <button type="button" class="error-mini-btn" id="errLangBtn">🌐 EN</button>
+            <button type="button" class="error-mini-btn" id="errThemeBtn">☀️</button>
+        </div>
+
+        <a href="/" class="error-brand" aria-label="Bid Dashboard">
             <img
                 src="/img/logo.png"
                 onerror="this.onerror=null;this.src='img/logo.png';"
@@ -271,19 +306,19 @@
         </a>
 
         <div>
-            <span class="error-badge">⚠️ Error 404</span>
+            <span class="error-badge" id="errBadge">⚠️ Error 404</span>
         </div>
 
         <div class="error-code" aria-hidden="true">404</div>
-        <h1 class="error-title">Página no encontrada</h1>
-        <p class="error-description">
+        <h1 class="error-title" id="errTitle">Página no encontrada</h1>
+        <p class="error-description" id="errDesc">
             La dirección que intentaste abrir no existe o fue movida. Puedes regresar al panel principal para consultar los proyectos y estadísticas.
         </p>
 
         <div class="error-path" id="requestedPath" aria-label="Ruta solicitada"></div>
 
         <div class="error-actions">
-            <a href="/" class="error-btn error-btn-primary">🏠 Ir al Bid Dashboard</a>
+            <a href="/" class="error-btn error-btn-primary" id="errHomeBtn">🏠 Ir al Bid Dashboard</a>
             <button type="button" class="error-btn error-btn-secondary" id="goBackBtn">← Volver atrás</button>
         </div>
 
@@ -294,23 +329,66 @@
 
     <script>
         (function () {
-            const pathEl = document.getElementById('requestedPath');
-            const pathname = window.location.pathname || '';
+            var COPY = {
+                es: {
+                    title: 'Página no encontrada',
+                    desc: 'La dirección que intentaste abrir no existe o fue movida. Puedes regresar al panel principal para consultar los proyectos y estadísticas.',
+                    home: '🏠 Ir al Bid Dashboard',
+                    back: '← Volver atrás',
+                    langBtn: '🌐 EN'
+                },
+                en: {
+                    title: 'Page not found',
+                    desc: 'The page you tried to open does not exist or has been moved. Return to the main dashboard to view projects and analytics.',
+                    home: '🏠 Go to Bid Dashboard',
+                    back: '← Go back',
+                    langBtn: '🌐 ES'
+                }
+            };
+
+            var lang = document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'es';
+            var theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+
+            function render() {
+                var c = COPY[lang] || COPY.es;
+                document.documentElement.setAttribute('lang', lang);
+                document.documentElement.setAttribute('data-theme', theme);
+                document.getElementById('errTitle').textContent = c.title;
+                document.getElementById('errDesc').textContent = c.desc;
+                document.getElementById('errHomeBtn').textContent = c.home;
+                document.getElementById('goBackBtn').textContent = c.back;
+                document.getElementById('errLangBtn').textContent = c.langBtn;
+                document.getElementById('errThemeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+            }
+
+            document.getElementById('errLangBtn').addEventListener('click', function () {
+                lang = lang === 'es' ? 'en' : 'es';
+                try { localStorage.setItem('pcm_lang', lang); } catch (_) {}
+                render();
+            });
+
+            document.getElementById('errThemeBtn').addEventListener('click', function () {
+                theme = theme === 'dark' ? 'light' : 'dark';
+                try { localStorage.setItem('pcm_theme', theme); } catch (_) {}
+                render();
+            });
+
+            var pathEl = document.getElementById('requestedPath');
+            var pathname = window.location.pathname || '';
             if (pathEl && pathname && pathname !== '/' && pathname !== '/404.html') {
                 pathEl.textContent = pathname;
                 pathEl.classList.add('visible');
             }
 
-            const backBtn = document.getElementById('goBackBtn');
-            if (backBtn) {
-                backBtn.addEventListener('click', function () {
-                    if (window.history.length > 1) {
-                        window.history.back();
-                    } else {
-                        window.location.href = '/';
-                    }
-                });
-            }
+            document.getElementById('goBackBtn').addEventListener('click', function () {
+                if (window.history.length > 1) {
+                    window.history.back();
+                } else {
+                    window.location.href = '/';
+                }
+            });
+
+            render();
         })();
     </script>
 </body>

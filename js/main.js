@@ -6,6 +6,10 @@
 function initApp() {
     DATA_STATE.lastIsMobile = isMobile();
 
+    if (typeof applyTranslationsToDOM === 'function') {
+        applyTranslationsToDOM();
+    }
+
     // Cargar datos iniciales
     loadData();
 
@@ -18,8 +22,8 @@ function initApp() {
 
     // Mostrar notificación de bienvenida
     setTimeout(() => {
-        showNotification('👋 Welcome', 'Dashboard loaded.');
-    }, 1000);
+        showNotification(t('notifWelcomeTitle'), t('notifWelcomeBody'));
+    }, 900);
 }
 
 /**
@@ -30,6 +34,18 @@ function setupEventListeners() {
     const refreshBtn = document.getElementById('refreshBtn');
     if (refreshBtn) {
         refreshBtn.addEventListener('click', loadData);
+    }
+
+    // Botón de idioma (ES / EN)
+    const langToggleBtn = document.getElementById('langToggleBtn');
+    if (langToggleBtn && typeof toggleLanguage === 'function') {
+        langToggleBtn.addEventListener('click', toggleLanguage);
+    }
+
+    // Botón de tema claro / oscuro
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    if (themeToggleBtn && typeof toggleTheme === 'function') {
+        themeToggleBtn.addEventListener('click', toggleTheme);
     }
 
     // Input de búsqueda con debounce para evitar re-render en cada tecla
@@ -52,11 +68,16 @@ function setupEventListeners() {
 
     // Pestañas (usa currentTarget para soportar clicks en nodos hijos)
     document.querySelectorAll('.tab').forEach(tab => {
-        tab.addEventListener('click', (e) => {
+        tab.addEventListener('click', e => {
             const tabName = e.currentTarget.getAttribute('data-tab');
             switchTab(tabName);
         });
     });
+
+    // Filtros de la sección Estimados y Apostados
+    if (typeof initEstimatedFilterControls === 'function') {
+        initEstimatedFilterControls();
+    }
 
     // Ajuste responsivo de paginación y mapa al cambiar tamaño de ventana
     window.addEventListener('resize', debounce(handleViewportResize, CONFIG.RESIZE_DEBOUNCE_MS));
