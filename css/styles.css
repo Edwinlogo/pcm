@@ -866,43 +866,36 @@ body.map-fullscreen-open {
     overflow: hidden;
 }
 
-.map-card.is-fullscreen,
-.map-card:fullscreen {
+.map-container.is-fullscreen,
+.map-container:fullscreen {
     position: fixed;
     inset: 0;
     z-index: 950;
     width: 100vw;
     height: 100vh;
     height: 100dvh;
-    max-width: none;
-    margin: 0;
     border-radius: 0;
     border: none;
-    padding: 14px 16px;
+    margin: 0;
+}
+
+.leaflet-bar a.pcm-fullscreen-btn {
     display: flex;
-    flex-direction: column;
-    background: var(--surface-elevated);
-    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    line-height: 30px;
+    color: #1e293b;
 }
 
-.map-card.is-fullscreen .filters-drawer,
-.map-card:fullscreen .filters-drawer {
-    max-height: 36vh;
-    overflow-y: auto;
-    flex-shrink: 0;
+.leaflet-bar a.pcm-fullscreen-btn:hover {
+    color: #0f172a;
 }
 
-.map-card.is-fullscreen .map-container,
-.map-card:fullscreen .map-container {
-    flex: 1 1 auto;
-    height: auto;
-    min-height: 240px;
-}
-
-.map-card.is-fullscreen .map-legend,
-.map-card:fullscreen .map-legend {
-    margin-top: 8px;
-    flex-shrink: 0;
+.leaflet-bar a.pcm-fullscreen-btn .ui-icon {
+    width: 15px;
+    height: 15px;
 }
 
 #projectsMap {
