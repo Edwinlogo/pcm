@@ -85,11 +85,14 @@ function renderActiveTab() {
 }
 
 /**
- * Crea una tarjeta de proyecto escapando todos los valores dinámicos
+ * Crea una tarjeta de proyecto escapando todos los valores dinámicos.
+ * Las tarjetas de "Estimados y Apostados" inician contraídas (solo nombre y Submission date)
+ * y se despliegan al hacer clic.
  */
 function createProjectCard(project, isPending) {
     const card = document.createElement('article');
-    card.className = 'card';
+    const isCollapsible = !isPending;
+    card.className = isCollapsible ? 'card card-collapsible' : 'card';
 
     const entries = Object.entries(project);
     const title = entries.length > 0 && entries[0][1] ? entries[0][1] : t('untitled');
@@ -116,6 +119,38 @@ function createProjectCard(project, isPending) {
     const footerStatus = isPending ? t('footerPending') : t('footerSubmitted');
     const columnsToShow = isPending ? ['Plans'] : CONFIG.LINK_COLUMNS;
 
+    if (isCollapsible) {
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-expanded', 'false');
+
+        const compactDate = submissionDate || '—';
+
+        card.innerHTML = `
+            <div class="card-summary">
+                <div class="card-summary-main">
+                    <div class="card-title">${escapeHtml(title)}</div>
+                    <div class="card-summary-date">
+                        ${iconSvg('calendar', 'ui-icon-sm')}
+                        <span>${escapeHtml(compactDate)}</span>
+                    </div>
+                </div>
+                <span class="card-chevron" aria-hidden="true">${iconSvg('chevronDown')}</span>
+            </div>
+            <div class="card-details" hidden>
+                <div class="card-fields">
+                    ${contentParts.join('')}
+                </div>
+                ${createDocumentLinks(project, columnsToShow)}
+                <div class="card-footer">
+                    <span>${footerIcon}${escapeHtml(footerStatus)}</span>
+                    ${footerDate}
+                </div>
+            </div>
+        `;
+        return card;
+    }
+
     card.innerHTML = `
         <div class="card-header">
             <div class="card-title">${escapeHtml(title)}</div>
@@ -132,6 +167,20 @@ function createProjectCard(project, isPending) {
     `;
 
     return card;
+}
+
+/**
+ * Alterna el estado contraído / desplegado de una tarjeta de Estimados y Apostados
+ */
+function toggleCollapsibleCard(card) {
+    if (!card || !card.classList.contains('card-collapsible')) return;
+    const details = card.querySelector('.card-details');
+    if (!details) return;
+
+    const willExpand = details.hidden;
+    details.hidden = !willExpand;
+    card.classList.toggle('is-expanded', willExpand);
+    card.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
 }
 
 /**
@@ -270,6 +319,30 @@ function initEstimatedFilterControls() {
 
     if (resetBtn) {
         resetBtn.addEventListener('click', resetEstimatedFilters);
+    }
+
+    // Delegación de eventos para contraer / desplegar tarjetas en Estimados y Apostados
+    const estimatedContainer = document.getElementById('estimatedContent');
+    if (estimatedContainer) {
+        estimatedContainer.addEventListener('click', event => {
+            // No colapsar al hacer clic en enlaces de documentos ni al seleccionar texto
+            if (event.target.closest('a')) return;
+            const selection = window.getSelection ? window.getSelection().toString() : '';
+            if (selection) return;
+
+            const card = event.target.closest('.card-collapsible');
+            if (card) toggleCollapsibleCard(card);
+        });
+
+        estimatedContainer.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            if (event.target.closest('a')) return;
+            const card = event.target.closest('.card-collapsible');
+            if (card) {
+                event.preventDefault();
+                toggleCollapsibleCard(card);
+            }
+        });
     }
 }
 
