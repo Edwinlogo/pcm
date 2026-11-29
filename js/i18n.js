@@ -8,7 +8,7 @@ const STORAGE_KEYS = {
 const TRANSLATIONS = {
     es: {
         // Header & Navigation
-        appTitle: 'Bid Dashboard',
+        appTitle: 'Bid Log',
         appSubtitle: 'Palm Coast Masonry · Seguimiento y Analítica',
         refreshBtn: 'Actualizar',
         searchPlaceholder: 'Buscar proyecto, GC o ubicación...',
@@ -115,7 +115,7 @@ const TRANSLATIONS = {
     },
     en: {
         // Header & Navigation
-        appTitle: 'Bid Dashboard',
+        appTitle: 'Bid Log',
         appSubtitle: 'Palm Coast Masonry · Tracking & Analytics',
         refreshBtn: 'Refresh',
         searchPlaceholder: 'Search project, GC, or location...',
@@ -321,7 +321,7 @@ function updatePreferenceButtons() {
     const langBtn = document.getElementById('langToggleBtn');
     if (langBtn) {
         const nextLangLabel = APP_PREFS.lang === 'es' ? 'EN' : 'ES';
-        langBtn.innerHTML = `${typeof iconSvg === 'function' ? iconSvg('globe') : ''}<span>${nextLangLabel}</span>`;
+        langBtn.innerHTML = `${iconSvg('globe')}<span>${nextLangLabel}</span>`;
         langBtn.setAttribute('title', t('langToggleTitle'));
         langBtn.setAttribute('aria-label', t('langToggleTitle'));
     }
@@ -329,9 +329,7 @@ function updatePreferenceButtons() {
     const themeBtn = document.getElementById('themeToggleBtn');
     if (themeBtn) {
         const isDark = APP_PREFS.theme === 'dark';
-        themeBtn.innerHTML = typeof iconSvg === 'function'
-            ? iconSvg(isDark ? 'sun' : 'moon')
-            : (isDark ? 'Light' : 'Dark');
+        themeBtn.innerHTML = iconSvg(isDark ? 'sun' : 'moon');
         const label = isDark ? t('themeToLight') : t('themeToDark');
         themeBtn.setAttribute('title', label);
         themeBtn.setAttribute('aria-label', label);

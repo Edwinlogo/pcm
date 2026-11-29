@@ -339,8 +339,6 @@ async function loadData() {
         applySearchFilter(false);
         updateHeaderStats();
         renderActiveTab();
-
-        showNotification(t('notifUpdatedTitle'), t('notifUpdatedBody'), 'checkCircle');
     } catch (error) {
         console.error('Error al cargar datos:', error);
         showNotification(t('notifErrorTitle'), t('notifErrorBody'), 'xCircle');

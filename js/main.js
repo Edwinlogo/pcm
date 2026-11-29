@@ -10,7 +10,7 @@ function initApp() {
         applyTranslationsToDOM();
     }
 
-    // Cargar datos iniciales
+    // Cargar datos iniciales (sin mensajes flotantes al abrir)
     loadData();
 
     // Configurar auto-actualización (pausada si la pestaña no es visible)
@@ -19,11 +19,6 @@ function initApp() {
             loadData();
         }
     }, CONFIG.AUTO_REFRESH_INTERVAL);
-
-    // Mostrar notificación de bienvenida
-    setTimeout(() => {
-        showNotification(t('notifWelcomeTitle'), t('notifWelcomeBody'), 'info');
-    }, 900);
 }
 
 /**

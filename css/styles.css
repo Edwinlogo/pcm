@@ -123,20 +123,19 @@ body {
 .header-top {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
 }
 
 .header-brand {
     display: flex;
     align-items: center;
     gap: 12px;
-    min-width: 210px;
+    min-width: 0;
 }
 
 .title-icon {
-    height: 52px;
+    height: 48px;
     width: auto;
     display: block;
     object-fit: contain;
@@ -158,21 +157,11 @@ body {
     margin-top: 2px;
 }
 
-.header-controls {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex: 1;
-    justify-content: flex-end;
-    min-width: 280px;
-}
-
 /* Search compacto */
 .search-container {
     position: relative;
-    flex: 1;
-    max-width: 420px;
-    min-width: 180px;
+    margin-top: 12px;
+    width: 100%;
 }
 
 .search-input {
@@ -202,15 +191,18 @@ body {
     top: 50%;
     transform: translateY(-50%);
     color: var(--text-dim);
-    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
     pointer-events: none;
 }
 
 .header-actions {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 8px;
     flex-shrink: 0;
+    margin-left: auto;
 }
 
 .icon-toggle-btn {
@@ -218,13 +210,13 @@ body {
     align-items: center;
     justify-content: center;
     gap: 5px;
-    height: 38px;
-    padding: 0 12px;
+    height: 36px;
+    padding: 0 11px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--border-strong);
     background: var(--surface-subtle);
     color: var(--text-primary);
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
     transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
@@ -235,6 +227,12 @@ body {
     background: var(--surface-hover);
     border-color: var(--color-olive);
     transform: translateY(-1px);
+}
+
+.icon-only-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
 }
 
 /* Focus accessibility */
@@ -655,18 +653,39 @@ select:focus-visible {
     white-space: nowrap;
 }
 
-.card-info {
-    margin: 7px 0;
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    line-height: 1.5;
-    overflow-wrap: anywhere;
+.card-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
-.card-info strong {
+.card-info {
+    display: grid;
+    grid-template-columns: 122px minmax(0, 1fr);
+    column-gap: 10px;
+    align-items: baseline;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.87rem;
+    line-height: 1.45;
+}
+
+.card-info:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.card-field-label {
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.card-field-value {
     color: var(--text-body);
-    display: inline-block;
-    min-width: 112px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 /* Document Links */
@@ -1071,12 +1090,13 @@ select:focus-visible {
 .refresh-button {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    height: 38px;
+    height: 36px;
     background: var(--gradient-primary);
     color: var(--text-on-brand);
     border: none;
-    padding: 0 16px;
+    padding: 0 14px;
     border-radius: var(--radius-pill);
     cursor: pointer;
     font-weight: 600;
@@ -1084,6 +1104,20 @@ select:focus-visible {
     box-shadow: var(--shadow-olive);
     transition: transform var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast);
     white-space: nowrap;
+}
+
+.refresh-button.icon-only-btn {
+    padding: 0;
+    width: 36px;
+}
+
+.refresh-button[aria-busy="true"] .ui-icon {
+    animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
 .refresh-button:hover:not(:disabled) {
@@ -1216,23 +1250,6 @@ select:focus-visible {
         padding: 12px 14px;
     }
 
-    .header-controls {
-        width: 100%;
-        flex-wrap: wrap;
-        justify-content: space-between;
-    }
-
-    .search-container {
-        max-width: none;
-        width: 100%;
-        order: 2;
-    }
-
-    .header-actions {
-        order: 1;
-        margin-left: auto;
-    }
-
     .cards-grid,
     .charts-section,
     .filters-grid,
@@ -1268,7 +1285,7 @@ select:focus-visible {
 
 @media (max-width: 540px) {
     .title-icon {
-        height: 40px;
+        height: 38px;
     }
 
     .brand-text h1 {
@@ -1277,6 +1294,11 @@ select:focus-visible {
 
     .header-subtitle {
         display: none;
+    }
+
+    .card-info {
+        grid-template-columns: 104px minmax(0, 1fr);
+        column-gap: 8px;
     }
 
     .map-container {

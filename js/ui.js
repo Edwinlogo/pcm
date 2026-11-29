@@ -99,7 +99,10 @@ function createProjectCard(project, isPending) {
         const [key, value] = entries[i];
         if (value && !LINK_COLUMN_SET.has(key)) {
             contentParts.push(
-                `<div class="card-info"><strong>${escapeHtml(key)}:</strong> ${escapeHtml(value)}</div>`
+                `<div class="card-info">
+                    <span class="card-field-label">${escapeHtml(key)}</span>
+                    <span class="card-field-value">${escapeHtml(value)}</span>
+                </div>`
             );
         }
     }
@@ -118,7 +121,9 @@ function createProjectCard(project, isPending) {
             <div class="card-title">${escapeHtml(title)}</div>
             <div class="card-badge">${escapeHtml(badgeText)}</div>
         </div>
-        ${contentParts.join('')}
+        <div class="card-fields">
+            ${contentParts.join('')}
+        </div>
         ${createDocumentLinks(project, columnsToShow)}
         <div class="card-footer">
             <span>${footerIcon}${escapeHtml(footerStatus)}</span>
