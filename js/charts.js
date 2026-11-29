@@ -1,35 +1,88 @@
 // Gestión de gráficos y visualizaciones
 
+const CHART_INSTANCES = {};
+
+/**
+ * Destruye una instancia previa de Chart.js antes de crear una nueva en el mismo canvas
+ */
+function mountChart(canvasId, chartConfig) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || typeof Chart === 'undefined') return null;
+
+    if (CHART_INSTANCES[canvasId]) {
+        CHART_INSTANCES[canvasId].destroy();
+        delete CHART_INSTANCES[canvasId];
+    }
+
+    if (typeof Chart.getChart === 'function') {
+        const existing = Chart.getChart(canvas);
+        if (existing) existing.destroy();
+    }
+
+    const ctx = canvas.getContext('2d');
+    const instance = new Chart(ctx, chartConfig);
+    CHART_INSTANCES[canvasId] = instance;
+    return instance;
+}
+
+/**
+ * Calcula el conteo de proyectos por General Contractor
+ */
+function getContractorCounts(projects) {
+    const counts = {};
+    projects.forEach(project => {
+        const raw = project['General Contractor'];
+        const contractor = (typeof raw === 'string' ? raw.trim() : '') || 'Sin asignar';
+        counts[contractor] = (counts[contractor] || 0) + 1;
+    });
+    return counts;
+}
+
+/**
+ * Formatea una clave YYYY-MM como "Mes Año"
+ */
+function formatMonthLabel(monthKey) {
+    const [year, month] = monthKey.split('-');
+    return `${getMonthName(parseInt(month, 10) - 1)} ${year}`;
+}
+
+/**
+ * Hash determinista FNV-1a de 32 bits para distribuir ubicaciones en el mapa
+ */
+function hashString(str, seed = 2166136261) {
+    let hash = seed >>> 0;
+    for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    return hash >>> 0;
+}
+
 /**
  * Renderiza todos los gráficos
  */
 function renderCharts() {
-    renderTopContractorsChart();
+    const allProjects = [...DATA_STATE.pendingData, ...DATA_STATE.estimatedData];
+    const contractorCounts = getContractorCounts(allProjects);
+
+    renderTopContractorsChart(contractorCounts);
     renderTimelineChart();
-    renderContractorTimelineChart();
+    renderContractorTimelineChart(contractorCounts);
     renderMap();
 }
 
 /**
  * Gráfico de Top 10 General Contractors
  */
-function renderTopContractorsChart() {
-    const contractorCounts = {};
-    [...DATA_STATE.pendingData, ...DATA_STATE.estimatedData].forEach(project => {
-        const contractor = project['General Contractor'] || 'Sin asignar';
-        contractorCounts[contractor] = (contractorCounts[contractor] || 0) + 1;
-    });
-
-    // Ordenar y obtener top 10
+function renderTopContractorsChart(contractorCounts) {
     const sortedContractors = Object.entries(contractorCounts)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 10);
-    
+
     const topContractorLabels = sortedContractors.map(([name]) => name);
     const topContractorData = sortedContractors.map(([, count]) => count);
 
-    const ctx = document.getElementById('topContractorsChart').getContext('2d');
-    new Chart(ctx, {
+    mountChart('topContractorsChart', {
         type: 'bar',
         data: {
             labels: topContractorLabels,
@@ -52,7 +105,7 @@ function renderTopContractorsChart() {
                     beginAtZero: true,
                     ticks: {
                         color: '#b0b0b0',
-                        stepSize: 1
+                        precision: 0
                     },
                     grid: {
                         color: 'rgba(255, 255, 255, 0.1)'
@@ -77,7 +130,7 @@ function renderTopContractorsChart() {
 function renderTimelineChart() {
     const monthCounts = {};
     DATA_STATE.estimatedData.forEach(project => {
-        const date = parseDate(project['Submission Date'] || project['Submission date']);
+        const date = parseDate(getSubmissionDate(project));
         if (date) {
             const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
             monthCounts[monthKey] = (monthCounts[monthKey] || 0) + 1;
@@ -85,25 +138,21 @@ function renderTimelineChart() {
     });
 
     const sortedMonths = Object.keys(monthCounts).sort();
-    const monthLabels = sortedMonths.map(m => {
-        const [year, month] = m.split('-');
-        return `${getMonthName(parseInt(month) - 1)} ${year}`;
-    });
+    const monthLabels = sortedMonths.map(formatMonthLabel);
     const monthData = sortedMonths.map(m => monthCounts[m]);
 
-    const ctx = document.getElementById('timelineChart').getContext('2d');
-    new Chart(ctx, {
+    mountChart('timelineChart', {
         type: 'line',
         data: {
             labels: monthLabels,
             datasets: [{
                 label: 'Proyectos Completados',
                 data: monthData,
-                backgroundColor: 'rgba(36, 72, 95, 0.2)',
-                borderColor: '#24485f',
+                backgroundColor: 'rgba(58, 124, 165, 0.25)',
+                borderColor: '#3a7ca5',
                 borderWidth: 3,
                 fill: true,
-                tension: 0.4
+                tension: 0.35
             }]
         },
         options: {
@@ -116,7 +165,7 @@ function renderTimelineChart() {
                     beginAtZero: true,
                     ticks: {
                         color: '#b0b0b0',
-                        stepSize: 1
+                        precision: 0
                     },
                     grid: {
                         color: 'rgba(255, 255, 255, 0.1)'
@@ -138,52 +187,46 @@ function renderTimelineChart() {
 /**
  * Gráfico de GC por mes (Top 5 contractors)
  */
-function renderContractorTimelineChart() {
-    // Obtener top 5 contractors
-    const contractorCounts = {};
-    [...DATA_STATE.pendingData, ...DATA_STATE.estimatedData].forEach(project => {
-        const contractor = project['General Contractor'] || 'Sin asignar';
-        contractorCounts[contractor] = (contractorCounts[contractor] || 0) + 1;
-    });
-    
+function renderContractorTimelineChart(contractorCounts) {
     const top5Contractors = Object.entries(contractorCounts)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 5)
         .map(([name]) => name);
-    
+
+    const top5Set = new Set(top5Contractors);
     const contractorsByMonth = {};
-    
+
     DATA_STATE.estimatedData.forEach(project => {
-        const date = parseDate(project['Submission Date'] || project['Submission date']);
-        const contractor = project['General Contractor'] || 'Sin asignar';
-        
-        if (date && top5Contractors.includes(contractor)) {
+        const date = parseDate(getSubmissionDate(project));
+        const raw = project['General Contractor'];
+        const contractor = (typeof raw === 'string' ? raw.trim() : '') || 'Sin asignar';
+
+        if (date && top5Set.has(contractor)) {
             const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-            
+
             if (!contractorsByMonth[monthKey]) {
                 contractorsByMonth[monthKey] = {};
             }
-            
+
             contractorsByMonth[monthKey][contractor] = (contractorsByMonth[monthKey][contractor] || 0) + 1;
         }
     });
 
     const allMonths = Object.keys(contractorsByMonth).sort();
-    const contractorMonthLabels = allMonths.map(m => {
-        const [year, month] = m.split('-');
-        return `${getMonthName(parseInt(month) - 1)} ${year}`;
+    const contractorMonthLabels = allMonths.map(formatMonthLabel);
+
+    const contractorDatasets = top5Contractors.map((contractor, index) => {
+        const color = CONFIG.CHART_COLORS[index % CONFIG.CHART_COLORS.length];
+        return {
+            label: contractor,
+            data: allMonths.map(month => contractorsByMonth[month][contractor] || 0),
+            backgroundColor: color.bg,
+            borderColor: color.border,
+            borderWidth: 2
+        };
     });
 
-    const contractorDatasets = top5Contractors.map((contractor, index) => ({
-        label: contractor,
-        data: allMonths.map(month => contractorsByMonth[month][contractor] || 0),
-        backgroundColor: CONFIG.CHART_COLORS[index].bg,
-        borderColor: CONFIG.CHART_COLORS[index].border,
-        borderWidth: 2
-    }));
-
-    const ctx = document.getElementById('contractorTimelineChart').getContext('2d');
-    new Chart(ctx, {
+    mountChart('contractorTimelineChart', {
         type: 'bar',
         data: {
             labels: contractorMonthLabels,
@@ -216,7 +259,7 @@ function renderContractorTimelineChart() {
                     beginAtZero: true,
                     ticks: {
                         color: '#b0b0b0',
-                        stepSize: 1
+                        precision: 0
                     },
                     grid: {
                         color: 'rgba(255, 255, 255, 0.1)'
@@ -228,147 +271,198 @@ function renderContractorTimelineChart() {
 }
 
 /**
- * Renderiza el mapa de ubicaciones
+ * Renderiza el mapa de ubicaciones con soporte HiDPI y agrupación por ubicación
  */
 function renderMap() {
     const canvas = document.getElementById('mapCanvas');
-    const ctx = canvas.getContext('2d');
-    
-    // Ajustar resolución del canvas
+    if (!canvas) return;
+
     const container = canvas.parentElement;
-    canvas.width = container.clientWidth;
-    canvas.height = container.clientHeight;
+    const width = container ? container.clientWidth : 0;
+    const height = container ? container.clientHeight : 0;
+
+    // Evitar renderizar con dimensiones 0 cuando la pestaña está oculta
+    if (width <= 0 || height <= 0) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const config = CONFIG.MAP_CONFIG;
 
     // Dibujar fondo
     ctx.fillStyle = config.bgColor;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, width, height);
 
-    // Obtener ubicaciones de los proyectos
-    const locations = [];
-    [...DATA_STATE.pendingData, ...DATA_STATE.estimatedData].forEach(project => {
-        const location = project['Location'] || project['City'] || project['Address'] || '';
-        if (location) {
-            // Simular coordenadas basadas en el hash del nombre de ubicación
-            const hash = location.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-            const x = (hash * 1234567) % canvas.width;
-            const y = ((hash * 7654321) % canvas.height);
-            
-            locations.push({
-                name: location,
-                project: Object.values(project)[0] || 'Proyecto',
-                x: x,
-                y: y
-            });
+    // Agrupar proyectos por ubicación normalizada
+    const locationMap = new Map();
+    const allProjects = [...DATA_STATE.pendingData, ...DATA_STATE.estimatedData];
+
+    allProjects.forEach(project => {
+        const rawLocation = project['Location'] || project['City'] || project['Address'] || '';
+        const location = typeof rawLocation === 'string' ? rawLocation.trim() : '';
+        if (!location) return;
+
+        const key = location.toLowerCase();
+        const existing = locationMap.get(key);
+        if (existing) {
+            existing.count += 1;
+        } else {
+            locationMap.set(key, { name: location, count: 1 });
         }
     });
 
+    const uniqueLocations = Array.from(locationMap.values())
+        .sort((a, b) => b.count - a.count);
+
     // Si no hay ubicaciones, mostrar mensaje
-    if (locations.length === 0) {
+    if (uniqueLocations.length === 0) {
         ctx.fillStyle = '#b0b0b0';
         ctx.font = '18px Segoe UI';
         ctx.textAlign = 'center';
-        ctx.fillText('No hay ubicaciones disponibles', canvas.width / 2, canvas.height / 2);
+        ctx.textBaseline = 'middle';
+        ctx.fillText('No hay ubicaciones disponibles', width / 2, height / 2 - 12);
         ctx.font = '14px Segoe UI';
-        ctx.fillText('Asegúrate de tener columnas como "Location", "City" o "Address"', canvas.width / 2, canvas.height / 2 + 30);
+        ctx.fillText(
+            'Asegúrate de tener columnas como "Location", "City" o "Address"',
+            width / 2,
+            height / 2 + 18
+        );
         return;
     }
 
-    // Dibujar grid decorativo
+    // Dibujar grid decorativo en un solo trazo
     ctx.strokeStyle = config.gridColor;
     ctx.lineWidth = 1;
-    
-    for (let x = 0; x < canvas.width; x += config.gridSize) {
-        ctx.beginPath();
+    ctx.beginPath();
+
+    for (let x = config.gridSize; x < width; x += config.gridSize) {
         ctx.moveTo(x, 0);
-        ctx.lineTo(x, canvas.height);
-        ctx.stroke();
-    }
-    
-    for (let y = 0; y < canvas.height; y += config.gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(canvas.width, y);
-        ctx.stroke();
+        ctx.lineTo(x, height);
     }
 
-    // Dibujar conexiones entre puntos cercanos
-    ctx.strokeStyle = 'rgba(103, 119, 55, 0.15)';
+    for (let y = config.gridSize; y < height; y += config.gridSize) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+    }
+    ctx.stroke();
+
+    // Calcular coordenadas deterministas dentro de márgenes seguros
+    const padX = 30;
+    const padY = 30;
+    const usableW = Math.max(width - padX * 2, 1);
+    const usableH = Math.max(height - padY * 2, 1);
+
+    const points = uniqueLocations.map(loc => {
+        const h1 = hashString(loc.name.toLowerCase(), 2166136261);
+        const h2 = hashString(loc.name.toLowerCase(), 374761393);
+        return {
+            name: loc.name,
+            count: loc.count,
+            x: padX + (h1 % usableW),
+            y: padY + (h2 % usableH)
+        };
+    });
+
+    // Dibujar conexiones entre puntos cercanos en un solo path (limitado para rendimiento)
+    const maxDistSq = config.connectionDistance * config.connectionDistance;
+    const maxConnections = config.maxConnections || 120;
+    let drawnConnections = 0;
+
+    ctx.strokeStyle = 'rgba(103, 119, 55, 0.16)';
     ctx.lineWidth = 1;
-    
-    for (let i = 0; i < locations.length; i++) {
-        for (let j = i + 1; j < locations.length; j++) {
-            const dx = locations[i].x - locations[j].x;
-            const dy = locations[i].y - locations[j].y;
-            const distance = Math.sqrt(dx * dx + dy * dy);
-            
-            if (distance < config.connectionDistance) {
-                ctx.beginPath();
-                ctx.moveTo(locations[i].x, locations[i].y);
-                ctx.lineTo(locations[j].x, locations[j].y);
-                ctx.stroke();
+    ctx.beginPath();
+
+    for (let i = 0; i < points.length && drawnConnections < maxConnections; i++) {
+        for (let j = i + 1; j < points.length && drawnConnections < maxConnections; j++) {
+            const dx = points[i].x - points[j].x;
+            const dy = points[i].y - points[j].y;
+            if (dx * dx + dy * dy < maxDistSq) {
+                ctx.moveTo(points[i].x, points[i].y);
+                ctx.lineTo(points[j].x, points[j].y);
+                drawnConnections += 1;
             }
         }
     }
+    ctx.stroke();
 
     // Dibujar marcadores
-    locations.forEach((loc, index) => {
-        // Glow effect
-        const gradient = ctx.createRadialGradient(loc.x, loc.y, 0, loc.x, loc.y, 20);
+    points.forEach((loc, index) => {
+        const radius = Math.min(8 + Math.floor(Math.log2(loc.count) * 2.5), 15);
+        const glowRadius = radius * 2.4;
+
+        const gradient = ctx.createRadialGradient(loc.x, loc.y, 0, loc.x, loc.y, glowRadius);
         gradient.addColorStop(0, config.markerGlow);
         gradient.addColorStop(1, 'rgba(103, 119, 55, 0)');
-        
+
         ctx.fillStyle = gradient;
         ctx.beginPath();
-        ctx.arc(loc.x, loc.y, 20, 0, Math.PI * 2);
+        ctx.arc(loc.x, loc.y, glowRadius, 0, Math.PI * 2);
         ctx.fill();
 
         // Marcador principal
         ctx.fillStyle = config.markerColor;
         ctx.beginPath();
-        ctx.arc(loc.x, loc.y, 8, 0, Math.PI * 2);
+        ctx.arc(loc.x, loc.y, radius, 0, Math.PI * 2);
         ctx.fill();
 
         // Borde
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        // Número
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 10px Segoe UI';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(index + 1, loc.x, loc.y);
+        // Etiqueta numérica para los principales o cuando hay múltiples proyectos
+        if (index < 20 || loc.count > 1) {
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px Segoe UI';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(index + 1), loc.x, loc.y);
+        }
     });
 
-    // Leyenda
-    ctx.fillStyle = 'rgba(30, 30, 40, 0.95)';
-    ctx.fillRect(10, 10, 300, Math.min(locations.length * 25 + 40, 200));
-    
+    // Leyenda (Top 6 ubicaciones)
+    const maxLegendItems = Math.min(points.length, 6);
+    const hasOverflow = points.length > maxLegendItems;
+    const legendWidth = Math.min(310, width - 20);
+    const legendHeight = 44 + maxLegendItems * 22 + (hasOverflow ? 22 : 0);
+
+    ctx.fillStyle = 'rgba(25, 25, 35, 0.92)';
+    ctx.fillRect(10, 10, legendWidth, legendHeight);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(10, 10, legendWidth, legendHeight);
+
     ctx.fillStyle = '#10b981';
     ctx.font = 'bold 14px Segoe UI';
     ctx.textAlign = 'left';
-    ctx.fillText('Ubicaciones de Proyectos', 20, 30);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('Ubicaciones de Proyectos', 20, 32);
 
     ctx.fillStyle = '#b0b0b0';
     ctx.font = '12px Segoe UI';
-    const maxLocations = Math.min(locations.length, 6);
-    
-    for (let i = 0; i < maxLocations; i++) {
-        const text = `${i + 1}. ${locations[i].name}`;
-        const truncated = truncateText(text, 35);
-        ctx.fillText(truncated, 20, 55 + i * 22);
-    }
-    
-    if (locations.length > 6) {
-        ctx.fillText(`... y ${locations.length - 6} más`, 20, 55 + 6 * 22);
+
+    for (let i = 0; i < maxLegendItems; i++) {
+        const suffix = points[i].count > 1 ? ` (${points[i].count})` : '';
+        const text = `${i + 1}. ${truncateText(points[i].name, 28)}${suffix}`;
+        ctx.fillText(text, 20, 56 + i * 22);
     }
 
-    // Información adicional
-    ctx.fillStyle = '#888';
+    if (hasOverflow) {
+        ctx.fillStyle = '#888888';
+        ctx.fillText(`... y ${points.length - maxLegendItems} ubicaciones más`, 20, 56 + maxLegendItems * 22);
+    }
+
+    // Resumen inferior
+    ctx.fillStyle = '#999999';
     ctx.font = '11px Segoe UI';
     ctx.textAlign = 'right';
-    ctx.fillText(`Total: ${locations.length} ubicaciones`, canvas.width - 20, canvas.height - 20);
+    ctx.fillText(
+        `Ubicaciones únicas: ${points.length}`,
+        width - 16,
+        height - 14
+    );
 }

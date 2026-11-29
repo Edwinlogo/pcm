@@ -1,16 +1,41 @@
 // Funciones utilitarias
 
+const HTML_ESCAPE_MAP = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+};
+
 /**
- * Muestra una notificación temporal
+ * Escapa caracteres especiales de HTML para prevenir XSS
+ */
+function escapeHtml(value) {
+    if (value === null || value === undefined) return '';
+    return String(value).replace(/[&<>"']/g, char => HTML_ESCAPE_MAP[char]);
+}
+
+/**
+ * Muestra una notificación temporal sin riesgo de XSS y apilable
  */
 function showNotification(title, message) {
+    const container = document.getElementById('notificationContainer') || document.body;
+
     const notification = document.createElement('div');
     notification.className = 'notification';
-    notification.innerHTML = `
-        <div class="notification-title">${title}</div>
-        <div class="notification-body">${message}</div>
-    `;
-    document.body.appendChild(notification);
+
+    const titleEl = document.createElement('div');
+    titleEl.className = 'notification-title';
+    titleEl.textContent = title;
+
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'notification-body';
+    bodyEl.textContent = message;
+
+    notification.appendChild(titleEl);
+    notification.appendChild(bodyEl);
+    container.appendChild(notification);
 
     setTimeout(() => {
         notification.remove();
@@ -18,43 +43,91 @@ function showNotification(title, message) {
 }
 
 /**
- * Valida si una cadena es una URL válida
+ * Valida si una cadena es una URL HTTP/HTTPS válida
  */
 function isValidUrl(string) {
+    if (typeof string !== 'string') return false;
+    const trimmed = string.trim();
+    if (!trimmed) return false;
+
     try {
-        new URL(string);
-        return true;
+        const parsed = new URL(trimmed);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
     } catch (_) {
         return false;
     }
 }
 
 /**
- * Parsea una fecha de diferentes formatos
+ * Crea una fecha local validando que no exista desbordamiento (rollover)
+ */
+function buildValidatedDate(year, month, day) {
+    if (year < 100) {
+        year += 2000;
+    }
+    if (month < 1 || month > 12 || day < 1 || day > 31) {
+        return null;
+    }
+    const date = new Date(year, month - 1, day);
+    if (
+        date.getFullYear() !== year ||
+        date.getMonth() !== month - 1 ||
+        date.getDate() !== day
+    ) {
+        return null;
+    }
+    return date;
+}
+
+/**
+ * Parsea una fecha de diferentes formatos sin desplazamientos de zona horaria
  */
 function parseDate(dateStr) {
-    if (!dateStr) return null;
-    
-    // Intentar múltiples formatos de fecha
-    let date;
-    
-    // Formato ISO: 2024-12-15
-    date = new Date(dateStr);
-    if (!isNaN(date.getTime())) return date;
-    
-    // Formato MM/DD/YYYY o DD/MM/YYYY
-    const parts = dateStr.split(/[\/\-]/);
-    if (parts.length === 3) {
-        // Intentar MM/DD/YYYY
-        date = new Date(parts[2], parts[0] - 1, parts[1]);
-        if (!isNaN(date.getTime())) return date;
-        
-        // Intentar DD/MM/YYYY
-        date = new Date(parts[2], parts[1] - 1, parts[0]);
-        if (!isNaN(date.getTime())) return date;
+    if (typeof dateStr !== 'string') return null;
+    const trimmed = dateStr.trim();
+    if (!trimmed) return null;
+
+    // Formato ISO: YYYY-MM-DD (con hora opcional) -> crear en hora local para evitar cambio de día/mes por UTC
+    const isoMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/.exec(trimmed);
+    if (isoMatch) {
+        return buildValidatedDate(
+            parseInt(isoMatch[1], 10),
+            parseInt(isoMatch[2], 10),
+            parseInt(isoMatch[3], 10)
+        );
     }
-    
+
+    // Formato numérico: MM/DD/YYYY, M/D/YY o DD/MM/YYYY
+    const slashMatch = /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/.exec(trimmed);
+    if (slashMatch) {
+        const first = parseInt(slashMatch[1], 10);
+        const second = parseInt(slashMatch[2], 10);
+        const year = parseInt(slashMatch[3], 10);
+
+        // Si el primer número > 12, interpretar como DD/MM/YYYY; de lo contrario MM/DD/YYYY
+        if (first > 12) {
+            return buildValidatedDate(year, second, first);
+        }
+        return buildValidatedDate(year, first, second) || buildValidatedDate(year, second, first);
+    }
+
+    // Formatos con nombre de mes (ej. "December 13, 2024", "13 Dec 2024")
+    if (/[a-zA-Z]{3,}/.test(trimmed)) {
+        const parsed = new Date(trimmed);
+        if (!isNaN(parsed.getTime())) {
+            return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+        }
+    }
+
     return null;
+}
+
+/**
+ * Obtiene la fecha de envío normalizada de un proyecto
+ */
+function getSubmissionDate(project) {
+    if (!project) return '';
+    return project['Submission Date'] || project['Submission date'] || '';
 }
 
 /**
@@ -65,21 +138,36 @@ function isMobile() {
 }
 
 /**
+ * Crea una función con debounce
+ */
+function debounce(fn, delay) {
+    let timerId = null;
+    return function debounced(...args) {
+        clearTimeout(timerId);
+        timerId = setTimeout(() => fn.apply(this, args), delay);
+    };
+}
+
+/**
  * Crea los enlaces de documentos para una tarjeta de proyecto
  */
 function createDocumentLinks(project, columnsToShow = CONFIG.LINK_COLUMNS) {
-    let linksHtml = '<div class="document-links">';
-    
+    const links = [];
+
     columnsToShow.forEach(column => {
-        const url = project[column];
-        if (url && isValidUrl(url)) {
+        const rawUrl = project[column];
+        if (isValidUrl(rawUrl)) {
+            const safeUrl = escapeHtml(rawUrl.trim());
+            const safeLabel = escapeHtml(column);
             const icon = CONFIG.ICON_MAP[column] || '🔗';
-            linksHtml += `<a href="${url}" target="_blank" class="doc-icon" data-tooltip="${column}">${icon}</a>`;
+            links.push(
+                `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="doc-icon" data-tooltip="${safeLabel}" aria-label="${safeLabel}">${icon}</a>`
+            );
         }
     });
-    
-    linksHtml += '</div>';
-    return linksHtml;
+
+    if (links.length === 0) return '';
+    return `<div class="document-links">${links.join('')}</div>`;
 }
 
 /**
@@ -87,13 +175,15 @@ function createDocumentLinks(project, columnsToShow = CONFIG.LINK_COLUMNS) {
  */
 function getMonthName(monthIndex) {
     const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    return months[monthIndex];
+    return months[monthIndex] || '';
 }
 
 /**
  * Trunca un texto a una longitud específica
  */
 function truncateText(text, maxLength) {
-    if (text.length <= maxLength) return text;
-    return text.substring(0, maxLength) + '...';
+    if (text === null || text === undefined) return '';
+    const str = String(text);
+    if (str.length <= maxLength) return str;
+    return str.substring(0, maxLength) + '...';
 }

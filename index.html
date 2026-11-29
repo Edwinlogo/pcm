@@ -3,86 +3,124 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Bid Dashboard - Palm Coast Masonry project tracking and analytics">
     <title>Bid Dashboard</title>
-    
+
+    <!-- Resource Hints -->
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://docs.google.com">
+
     <!-- CSS -->
     <link rel="stylesheet" href="css/styles.css">
-    
+
     <!-- External Libraries -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"
+        integrity="sha384-nr+9vlvYWWjGQHMMgm2yxZr3VLgC1IRZzz1DRTGu5gWkY3HMYzle0jl7hDola65B"
+        crossorigin="anonymous"
+        defer
+    ></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"
+        integrity="sha384-9MhbyIRcBVQiiC7FSd7T38oJNj2Zh+EfxS7/vjhBi4OOT78NlHSnzM31EZRWR1LZ"
+        crossorigin="anonymous"
+        defer
+    ></script>
+
+    <!-- JavaScript Files -->
+    <script src="js/config.js" defer></script>
+    <script src="js/utils.js" defer></script>
+    <script src="js/data.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/charts.js" defer></script>
+    <script src="js/main.js" defer></script>
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
-                <div style="flex: 1; min-width: 250px;">
+        <header class="header">
+            <div class="header-top">
+                <div class="header-brand">
                     <h1>
-                          <img src="https://pcm.dcedwin.com/img/logo.png" alt="Bid Dashboard" class="title-icon">Bid Dashboard
+                        <img
+                            src="img/logo.png"
+                            alt="Palm Coast Masonry"
+                            class="title-icon"
+                            width="161"
+                            height="100"
+                            decoding="async"
+                            fetchpriority="high"
+                        >
+                        <span>Bid Dashboard</span>
                     </h1>
                 </div>
-                <button class="refresh-button" id="refreshBtn">🔄 Update</button>
+                <button type="button" class="refresh-button" id="refreshBtn" aria-label="Update dashboard data">
+                    🔄 Update
+                </button>
             </div>
             <div class="search-container">
-                <input 
-                    type="text" 
-                    class="search-input" 
-                    id="searchInput" 
+                <input
+                    type="search"
+                    class="search-input"
+                    id="searchInput"
                     placeholder="Search project"
+                    aria-label="Search project"
+                    autocomplete="off"
                 >
-                <span class="search-icon">🔍</span>
+                <span class="search-icon" aria-hidden="true">🔍</span>
             </div>
-        </div>
+        </header>
 
-        <div class="tabs">
-            <button class="tab active" data-tab="pending">⏳ En Estimación</button>
-            <button class="tab" data-tab="estimated">✅ Estimados y Apostados</button>
-            <button class="tab" data-tab="analytics">📈 Statistics</button>
-        </div>
+        <nav class="tabs" role="tablist" aria-label="Project sections">
+            <button type="button" id="tab-pending" class="tab active" data-tab="pending" role="tab" aria-selected="true" aria-controls="pending">
+                ⏳ En Estimación
+            </button>
+            <button type="button" id="tab-estimated" class="tab" data-tab="estimated" role="tab" aria-selected="false" aria-controls="estimated">
+                ✅ Estimados y Apostados
+            </button>
+            <button type="button" id="tab-analytics" class="tab" data-tab="analytics" role="tab" aria-selected="false" aria-controls="analytics">
+                📈 Statistics
+            </button>
+        </nav>
 
-        <div id="pending" class="tab-content active">
-            <div id="pendingContent" class="cards-grid"></div>
-            <button class="load-more-btn" id="loadMorePending">Cargar más proyectos</button>
-        </div>
+        <main>
+            <section id="pending" class="tab-content active" role="tabpanel" aria-labelledby="tab-pending">
+                <div id="pendingContent" class="cards-grid"></div>
+                <button type="button" class="load-more-btn" id="loadMorePending">Cargar más proyectos</button>
+            </section>
 
-        <div id="estimated" class="tab-content">
-            <div id="estimatedContent" class="cards-grid"></div>
-            <button class="load-more-btn" id="loadMoreEstimated">Cargar más proyectos</button>
-        </div>
+            <section id="estimated" class="tab-content" role="tabpanel" aria-labelledby="tab-estimated">
+                <div id="estimatedContent" class="cards-grid"></div>
+                <button type="button" class="load-more-btn" id="loadMoreEstimated">Cargar más proyectos</button>
+            </section>
 
-        <div id="analytics" class="tab-content">
-            <div class="stats-in-analytics" id="analyticsStats"></div>
-            <div class="charts-section">
-                <div class="chart-container">
-                    <div class="chart-title">Top 10 - General Contractors</div>
-                    <canvas id="topContractorsChart"></canvas>
-                </div>
-                <div class="chart-container">
-                    <div class="chart-title">Estimated projects per month</div>
-                    <canvas id="timelineChart"></canvas>
-                </div>
-                <div class="chart-container full-width">
-                    <div class="chart-title">GC projects per month</div>
-                    <canvas id="contractorTimelineChart"></canvas>
-                </div>
-                <div class="chart-container full-width">
-                    <div class="chart-title">Map</div>
-                    <div class="map-container">
-                        <canvas id="mapCanvas"></canvas>
+            <section id="analytics" class="tab-content" role="tabpanel" aria-labelledby="tab-analytics">
+                <div class="stats-in-analytics" id="analyticsStats"></div>
+                <div class="charts-section">
+                    <div class="chart-container">
+                        <h2 class="chart-title">Top 10 - General Contractors</h2>
+                        <canvas id="topContractorsChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h2 class="chart-title">Estimated projects per month</h2>
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+                    <div class="chart-container full-width">
+                        <h2 class="chart-title">GC projects per month</h2>
+                        <canvas id="contractorTimelineChart"></canvas>
+                    </div>
+                    <div class="chart-container full-width">
+                        <h2 class="chart-title">Map</h2>
+                        <div class="map-container">
+                            <canvas id="mapCanvas"></canvas>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
+            </section>
 
-        <div class="loading" id="loading">Loading data...</div>
+            <div class="loading" id="loading" role="status" aria-live="polite">Loading data...</div>
+        </main>
     </div>
 
-    <!-- JavaScript Files -->
-    <script src="js/config.js"></script>
-    <script src="js/utils.js"></script>
-    <script src="js/data.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/charts.js"></script>
-    <script src="js/main.js"></script>
+    <div class="notification-container" id="notificationContainer" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>
