@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Página no encontrada (404) - Bid Dashboard | Palm Coast Masonry">
+    <meta name="robots" content="noindex">
+    <title>404 - Página no encontrada | Bid Dashboard</title>
+
+    <link rel="stylesheet" href="/css/styles.css">
+
+    <style>
+        /* Fallback de tokens de marca y estilos dedicados para 404.html en cualquier ruta */
+        :root {
+            --color-olive: #677737;
+            --color-navy: #24485f;
+            --color-accent: #10b981;
+            --gradient-primary: linear-gradient(135deg, var(--color-olive) 0%, var(--color-navy) 100%);
+            --gradient-bar: linear-gradient(90deg, var(--color-olive) 0%, var(--color-navy) 100%);
+            --surface-dark: rgba(30, 30, 40, 0.95);
+            --surface-subtle: rgba(20, 20, 30, 0.65);
+            --border-subtle: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-body: #e0e0e0;
+            --text-muted: #b0b0b0;
+            --text-dim: #999999;
+            --shadow-card: 0 15px 45px rgba(0, 0, 0, 0.55);
+            --shadow-olive: 0 5px 15px rgba(103, 119, 55, 0.4);
+            --radius-lg: 20px;
+            --radius-md: 15px;
+            --radius-pill: 30px;
+            --transition-fast: 0.25s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body.error-page {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--color-navy) 0%, var(--color-olive) 50%, var(--color-navy) 100%);
+            min-height: 100vh;
+            padding: 24px;
+            color: var(--text-body);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .error-card {
+            width: 100%;
+            max-width: 580px;
+            background: var(--surface-dark);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-lg);
+            padding: 40px 34px 32px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-subtle);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .error-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--gradient-bar);
+        }
+
+        .error-brand {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+            margin-bottom: 22px;
+        }
+
+        .error-logo {
+            height: 92px;
+            width: auto;
+            object-fit: contain;
+            border-radius: 6px;
+            display: block;
+        }
+
+        .error-brand-name {
+            font-size: 1.05em;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            color: var(--text-body);
+        }
+
+        .error-badge {
+            display: inline-block;
+            background: var(--gradient-primary);
+            color: var(--text-primary);
+            padding: 6px 16px;
+            border-radius: var(--radius-pill);
+            font-size: 0.82em;
+            font-weight: 600;
+            box-shadow: var(--shadow-olive);
+            margin-bottom: 14px;
+        }
+
+        .error-code {
+            font-size: clamp(4.2rem, 13vw, 6.2rem);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #ffffff 0%, #c8d89a 55%, #10b981 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .error-title {
+            font-size: 1.55em;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .error-description {
+            color: var(--text-muted);
+            font-size: 0.98em;
+            line-height: 1.6;
+            max-width: 440px;
+            margin: 0 auto 20px;
+        }
+
+        .error-path {
+            display: none;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 9px 14px;
+            margin: 0 auto 24px;
+            max-width: 100%;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.85em;
+            color: var(--color-accent);
+            overflow-wrap: anywhere;
+        }
+
+        .error-path.visible {
+            display: inline-block;
+        }
+
+        .error-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .error-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 26px;
+            border-radius: var(--radius-pill);
+            font-size: 0.95em;
+            font-weight: 600;
+            font-family: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+        }
+
+        .error-btn-primary {
+            background: var(--gradient-primary);
+            color: var(--text-primary);
+            border: none;
+            box-shadow: var(--shadow-olive);
+        }
+
+        .error-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.45);
+        }
+
+        .error-btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-body);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .error-btn-secondary:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.15);
+            color: var(--text-primary);
+        }
+
+        .error-footer {
+            margin-top: 28px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 0.85em;
+            color: var(--text-dim);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            body.error-page {
+                padding: 14px;
+            }
+
+            .error-card {
+                padding: 30px 20px 24px;
+            }
+
+            .error-logo {
+                height: 68px;
+            }
+
+            .error-actions {
+                flex-direction: column;
+            }
+
+            .error-btn {
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body class="error-page">
+    <main class="error-card" role="main">
+        <a href="/" class="error-brand" aria-label="Ir al inicio de Bid Dashboard">
+            <img
+                src="/img/logo.png"
+                onerror="this.onerror=null;this.src='img/logo.png';"
+                alt="Palm Coast Masonry"
+                class="error-logo"
+                width="161"
+                height="100"
+                decoding="async"
+                fetchpriority="high"
+            >
+            <span class="error-brand-name">Bid Dashboard</span>
+        </a>
+
+        <div>
+            <span class="error-badge">⚠️ Error 404</span>
+        </div>
+
+        <div class="error-code" aria-hidden="true">404</div>
+        <h1 class="error-title">Página no encontrada</h1>
+        <p class="error-description">
+            La dirección que intentaste abrir no existe o fue movida. Puedes regresar al panel principal para consultar los proyectos y estadísticas.
+        </p>
+
+        <div class="error-path" id="requestedPath" aria-label="Ruta solicitada"></div>
+
+        <div class="error-actions">
+            <a href="/" class="error-btn error-btn-primary">🏠 Ir al Bid Dashboard</a>
+            <button type="button" class="error-btn error-btn-secondary" id="goBackBtn">← Volver atrás</button>
+        </div>
+
+        <footer class="error-footer">
+            Palm Coast Masonry · Project Tracking &amp; Analytics
+        </footer>
+    </main>
+
+    <script>
+        (function () {
+            const pathEl = document.getElementById('requestedPath');
+            const pathname = window.location.pathname || '';
+            if (pathEl && pathname && pathname !== '/' && pathname !== '/404.html') {
+                pathEl.textContent = pathname;
+                pathEl.classList.add('visible');
+            }
+
+            const backBtn = document.getElementById('goBackBtn');
+            if (backBtn) {
+                backBtn.addEventListener('click', function () {
+                    if (window.history.length > 1) {
+                        window.history.back();
+                    } else {
+                        window.location.href = '/';
+                    }
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
