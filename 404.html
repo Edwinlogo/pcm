@@ -117,6 +117,10 @@
         }
 
         .error-mini-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
             height: 32px;
             padding: 0 10px;
             border-radius: var(--radius-pill);
@@ -131,6 +135,13 @@
 
         .error-mini-btn:hover {
             background: var(--surface-hover);
+        }
+
+        .ui-icon {
+            width: 15px;
+            height: 15px;
+            display: inline-block;
+            flex-shrink: 0;
         }
 
         .error-brand {
@@ -159,7 +170,9 @@
         }
 
         .error-badge {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             background: var(--gradient-primary);
             color: var(--text-on-brand);
             padding: 5px 14px;
@@ -287,8 +300,8 @@
 <body class="error-page">
     <main class="error-card" role="main">
         <div class="error-top-controls">
-            <button type="button" class="error-mini-btn" id="errLangBtn">🌐 EN</button>
-            <button type="button" class="error-mini-btn" id="errThemeBtn">☀️</button>
+            <button type="button" class="error-mini-btn" id="errLangBtn" aria-label="Switch language"></button>
+            <button type="button" class="error-mini-btn" id="errThemeBtn" aria-label="Toggle theme"></button>
         </div>
 
         <a href="/" class="error-brand" aria-label="Bid Dashboard">
@@ -306,7 +319,10 @@
         </a>
 
         <div>
-            <span class="error-badge" id="errBadge">⚠️ Error 404</span>
+            <span class="error-badge" id="errBadge">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+                <span>Error 404</span>
+            </span>
         </div>
 
         <div class="error-code" aria-hidden="true">404</div>
@@ -318,8 +334,14 @@
         <div class="error-path" id="requestedPath" aria-label="Ruta solicitada"></div>
 
         <div class="error-actions">
-            <a href="/" class="error-btn error-btn-primary" id="errHomeBtn">🏠 Ir al Bid Dashboard</a>
-            <button type="button" class="error-btn error-btn-secondary" id="goBackBtn">← Volver atrás</button>
+            <a href="/" class="error-btn error-btn-primary" id="errHomeBtn">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span id="errHomeText">Ir al Bid Dashboard</span>
+            </a>
+            <button type="button" class="error-btn error-btn-secondary" id="goBackBtn">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="5" y1="12" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span id="errBackText">Volver atrás</span>
+            </button>
         </div>
 
         <footer class="error-footer">
@@ -329,20 +351,26 @@
 
     <script>
         (function () {
+            var SVG = {
+                globe: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
+                sun: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+                moon: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+            };
+
             var COPY = {
                 es: {
                     title: 'Página no encontrada',
                     desc: 'La dirección que intentaste abrir no existe o fue movida. Puedes regresar al panel principal para consultar los proyectos y estadísticas.',
-                    home: '🏠 Ir al Bid Dashboard',
-                    back: '← Volver atrás',
-                    langBtn: '🌐 EN'
+                    home: 'Ir al Bid Dashboard',
+                    back: 'Volver atrás',
+                    langCode: 'EN'
                 },
                 en: {
                     title: 'Page not found',
                     desc: 'The page you tried to open does not exist or has been moved. Return to the main dashboard to view projects and analytics.',
-                    home: '🏠 Go to Bid Dashboard',
-                    back: '← Go back',
-                    langBtn: '🌐 ES'
+                    home: 'Go to Bid Dashboard',
+                    back: 'Go back',
+                    langCode: 'ES'
                 }
             };
 
@@ -355,10 +383,10 @@
                 document.documentElement.setAttribute('data-theme', theme);
                 document.getElementById('errTitle').textContent = c.title;
                 document.getElementById('errDesc').textContent = c.desc;
-                document.getElementById('errHomeBtn').textContent = c.home;
-                document.getElementById('goBackBtn').textContent = c.back;
-                document.getElementById('errLangBtn').textContent = c.langBtn;
-                document.getElementById('errThemeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+                document.getElementById('errHomeText').textContent = c.home;
+                document.getElementById('errBackText').textContent = c.back;
+                document.getElementById('errLangBtn').innerHTML = SVG.globe + '<span>' + c.langCode + '</span>';
+                document.getElementById('errThemeBtn').innerHTML = theme === 'dark' ? SVG.sun : SVG.moon;
             }
 
             document.getElementById('errLangBtn').addEventListener('click', function () {

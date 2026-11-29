@@ -90,6 +90,25 @@ body {
     margin: 0 auto;
 }
 
+/* Iconos SVG minimalistas */
+.ui-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+.ui-icon-sm {
+    width: 14px;
+    height: 14px;
+}
+
+.ui-icon-lg {
+    width: 18px;
+    height: 18px;
+}
+
 /* Header compacto */
 .header {
     background: var(--surface-dark);
@@ -314,6 +333,9 @@ select:focus-visible {
 }
 
 .metric-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     background: var(--surface-pill);
     border: 1px solid var(--border-subtle);
     color: var(--text-body);
@@ -556,6 +578,9 @@ select:focus-visible {
 }
 
 .stat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     background: var(--gradient-primary);
     color: var(--text-on-brand);
     padding: 8px 18px;
@@ -715,6 +740,12 @@ select:focus-visible {
     flex-wrap: wrap;
     font-size: 0.82rem;
     color: var(--text-dim);
+}
+
+.card-footer > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
 }
 
 /* Charts & Map */
@@ -884,10 +915,10 @@ select:focus-visible {
     border-radius: 50%;
     background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
     border: 2.5px solid #ffffff;
+    color: #111827;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
     box-shadow: 0 0 0 6px rgba(234, 179, 8, 0.25), 0 3px 12px rgba(0, 0, 0, 0.7);
 }
 
@@ -944,6 +975,9 @@ select:focus-visible {
 }
 
 .map-popup-address {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-weight: 700;
     font-size: 0.92rem;
     color: var(--text-primary);
@@ -953,11 +987,17 @@ select:focus-visible {
 .map-popup-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
     margin-top: 5px;
     font-size: 0.78rem;
     color: var(--color-accent);
     font-weight: 600;
+}
+
+.map-popup-meta > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
 }
 
 .map-popup-list {
@@ -1135,6 +1175,9 @@ select:focus-visible {
 }
 
 .notification-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
     font-weight: 700;
     font-size: 0.95rem;
     margin-bottom: 4px;

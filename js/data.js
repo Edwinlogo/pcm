@@ -203,10 +203,10 @@ function updateEstimatedSummary() {
     }, 0);
 
     if (countEl) {
-        countEl.textContent = `📋 ${t('estShown', { shown, total })}`;
+        countEl.innerHTML = `${iconSvg('list', 'ui-icon-sm')}<span>${escapeHtml(t('estShown', { shown, total }))}</span>`;
     }
     if (valueEl) {
-        valueEl.textContent = `💰 ${t('estTotalValue', { value: formatCurrency(totalValue) })}`;
+        valueEl.innerHTML = `${iconSvg('dollar', 'ui-icon-sm')}<span>${escapeHtml(t('estTotalValue', { value: formatCurrency(totalValue) }))}</span>`;
     }
 
     updateFilterCountBadge('estFilterBadge', 'estToggleFiltersBtn', countActiveEstimatedFilters());
@@ -340,10 +340,10 @@ async function loadData() {
         updateHeaderStats();
         renderActiveTab();
 
-        showNotification(t('notifUpdatedTitle'), t('notifUpdatedBody'));
+        showNotification(t('notifUpdatedTitle'), t('notifUpdatedBody'), 'checkCircle');
     } catch (error) {
         console.error('Error al cargar datos:', error);
-        showNotification(t('notifErrorTitle'), t('notifErrorBody'));
+        showNotification(t('notifErrorTitle'), t('notifErrorBody'), 'xCircle');
     } finally {
         DATA_STATE.isLoading = false;
         if (loadingEl) loadingEl.style.display = 'none';
@@ -389,8 +389,8 @@ function updateHeaderStats() {
     const totalCount = pendingCount + estimatedCount;
 
     statsContainer.innerHTML = `
-        <div class="stat-badge">⏳ ${escapeHtml(t('statPending'))}: ${pendingCount}</div>
-        <div class="stat-badge">✅ ${escapeHtml(t('statSubmitted'))}: ${estimatedCount}</div>
-        <div class="stat-badge">📊 ${escapeHtml(t('statTotal'))}: ${totalCount}</div>
+        <div class="stat-badge">${iconSvg('clock')}<span>${escapeHtml(t('statPending'))}: ${pendingCount}</span></div>
+        <div class="stat-badge">${iconSvg('checkCircle')}<span>${escapeHtml(t('statSubmitted'))}: ${estimatedCount}</span></div>
+        <div class="stat-badge">${iconSvg('layers')}<span>${escapeHtml(t('statTotal'))}: ${totalCount}</span></div>
     `;
 }

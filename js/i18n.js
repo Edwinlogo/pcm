@@ -36,21 +36,21 @@ const TRANSLATIONS = {
         // Project Cards
         badgePending: 'Pendiente',
         badgeSubmitted: 'Apostado',
-        footerPending: '⏰ Por estimar',
-        footerSubmitted: '✅ Estimado y apostado',
+        footerPending: 'Por estimar',
+        footerSubmitted: 'Estimado y apostado',
         emptyPending: 'No hay proyectos en estimación',
         emptyEstimated: 'No se encontraron proyectos con los filtros seleccionados',
         untitled: 'Sin título',
         unassigned: 'Sin asignar',
 
         // Notifications
-        notifWelcomeTitle: '👋 Bienvenido',
+        notifWelcomeTitle: 'Bienvenido',
         notifWelcomeBody: 'Dashboard cargado correctamente.',
-        notifUpdatedTitle: '✅ Actualizado',
+        notifUpdatedTitle: 'Actualizado',
         notifUpdatedBody: 'Los datos se han cargado correctamente.',
-        notifErrorTitle: '❌ Error',
+        notifErrorTitle: 'Error',
         notifErrorBody: 'No se pudieron cargar los datos.',
-        notifPickOriginTitle: '📍 Origen personalizado',
+        notifPickOriginTitle: 'Origen personalizado',
         notifPickOriginBody: 'Haz clic en cualquier punto del mapa para fijar el nuevo origen.',
 
         // Shared Filter Labels
@@ -103,7 +103,7 @@ const TRANSLATIONS = {
         mapLayerSat: 'Solo Satélite',
         legendOrigin: 'Origen',
         legendNoValue: 'Sin valor',
-        popupOriginTitle: '🏢 Origen de distancia',
+        popupOriginTitle: 'Origen de distancia',
         popupProjectSingle: 'proyecto',
         popupProjectPlural: 'proyectos',
         popupGC: 'GC',
@@ -143,21 +143,21 @@ const TRANSLATIONS = {
         // Project Cards
         badgePending: 'Pending',
         badgeSubmitted: 'Submitted',
-        footerPending: '⏰ In estimation',
-        footerSubmitted: '✅ Estimated & submitted',
+        footerPending: 'In estimation',
+        footerSubmitted: 'Estimated & submitted',
         emptyPending: 'No projects currently in estimation',
         emptyEstimated: 'No projects match the selected filters',
         untitled: 'Untitled',
         unassigned: 'Unassigned',
 
         // Notifications
-        notifWelcomeTitle: '👋 Welcome',
+        notifWelcomeTitle: 'Welcome',
         notifWelcomeBody: 'Dashboard loaded successfully.',
-        notifUpdatedTitle: '✅ Updated',
+        notifUpdatedTitle: 'Updated',
         notifUpdatedBody: 'Data loaded successfully.',
-        notifErrorTitle: '❌ Error',
+        notifErrorTitle: 'Error',
         notifErrorBody: 'Could not load dashboard data.',
-        notifPickOriginTitle: '📍 Custom origin',
+        notifPickOriginTitle: 'Custom origin',
         notifPickOriginBody: 'Click anywhere on the map to set the new origin point.',
 
         // Shared Filter Labels
@@ -210,7 +210,7 @@ const TRANSLATIONS = {
         mapLayerSat: 'Satellite Only',
         legendOrigin: 'Origin',
         legendNoValue: 'No value',
-        popupOriginTitle: '🏢 Distance origin',
+        popupOriginTitle: 'Distance origin',
         popupProjectSingle: 'project',
         popupProjectPlural: 'projects',
         popupGC: 'GC',
@@ -320,7 +320,8 @@ function applyTranslationsToDOM() {
 function updatePreferenceButtons() {
     const langBtn = document.getElementById('langToggleBtn');
     if (langBtn) {
-        langBtn.textContent = APP_PREFS.lang === 'es' ? '🌐 EN' : '🌐 ES';
+        const nextLangLabel = APP_PREFS.lang === 'es' ? 'EN' : 'ES';
+        langBtn.innerHTML = `${typeof iconSvg === 'function' ? iconSvg('globe') : ''}<span>${nextLangLabel}</span>`;
         langBtn.setAttribute('title', t('langToggleTitle'));
         langBtn.setAttribute('aria-label', t('langToggleTitle'));
     }
@@ -328,7 +329,9 @@ function updatePreferenceButtons() {
     const themeBtn = document.getElementById('themeToggleBtn');
     if (themeBtn) {
         const isDark = APP_PREFS.theme === 'dark';
-        themeBtn.textContent = isDark ? '☀️' : '🌙';
+        themeBtn.innerHTML = typeof iconSvg === 'function'
+            ? iconSvg(isDark ? 'sun' : 'moon')
+            : (isDark ? 'Light' : 'Dark');
         const label = isDark ? t('themeToLight') : t('themeToDark');
         themeBtn.setAttribute('title', label);
         themeBtn.setAttribute('aria-label', label);

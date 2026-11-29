@@ -106,7 +106,10 @@ function createProjectCard(project, isPending) {
 
     const badgeText = isPending ? t('badgePending') : t('badgeSubmitted');
     const submissionDate = getSubmissionDate(project);
-    const footerDate = submissionDate ? `<span>📨 ${escapeHtml(submissionDate)}</span>` : '';
+    const footerDate = submissionDate
+        ? `<span>${iconSvg('calendar', 'ui-icon-sm')}${escapeHtml(submissionDate)}</span>`
+        : '';
+    const footerIcon = isPending ? iconSvg('clock', 'ui-icon-sm') : iconSvg('checkCircle', 'ui-icon-sm');
     const footerStatus = isPending ? t('footerPending') : t('footerSubmitted');
     const columnsToShow = isPending ? ['Plans'] : CONFIG.LINK_COLUMNS;
 
@@ -118,7 +121,7 @@ function createProjectCard(project, isPending) {
         ${contentParts.join('')}
         ${createDocumentLinks(project, columnsToShow)}
         <div class="card-footer">
-            <span>${escapeHtml(footerStatus)}</span>
+            <span>${footerIcon}${escapeHtml(footerStatus)}</span>
             ${footerDate}
         </div>
     `;

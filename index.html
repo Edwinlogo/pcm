@@ -125,18 +125,21 @@
                             data-i18n-aria="searchAria"
                             autocomplete="off"
                         >
-                        <span class="search-icon" aria-hidden="true">🔍</span>
+                        <span class="search-icon" aria-hidden="true">
+                            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        </span>
                     </div>
 
                     <div class="header-actions">
                         <button type="button" class="icon-toggle-btn" id="langToggleBtn" title="Cambiar idioma a Inglés" aria-label="Cambiar idioma a Inglés">
-                            🌐 EN
+                            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                            <span>EN</span>
                         </button>
                         <button type="button" class="icon-toggle-btn" id="themeToggleBtn" title="Cambiar a modo claro" aria-label="Cambiar a modo claro" aria-pressed="false">
-                            ☀️
+                            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
                         </button>
                         <button type="button" class="refresh-button" id="refreshBtn" aria-label="Actualizar">
-                            <span aria-hidden="true">🔄</span>
+                            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
                             <span data-i18n="refreshBtn">Actualizar</span>
                         </button>
                     </div>
@@ -146,15 +149,15 @@
 
         <nav class="tabs" role="tablist" aria-label="Project sections">
             <button type="button" id="tab-pending" class="tab active" data-tab="pending" role="tab" aria-selected="true" aria-controls="pending">
-                <span aria-hidden="true">⏳</span>
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 <span data-i18n="tabPending">En Estimación</span>
             </button>
             <button type="button" id="tab-estimated" class="tab" data-tab="estimated" role="tab" aria-selected="false" aria-controls="estimated">
-                <span aria-hidden="true">✅</span>
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
                 <span data-i18n="tabEstimated">Estimados y Apostados</span>
             </button>
             <button type="button" id="tab-analytics" class="tab" data-tab="analytics" role="tab" aria-selected="false" aria-controls="analytics">
-                <span aria-hidden="true">📈</span>
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
                 <span data-i18n="tabAnalytics">Estadísticas</span>
             </button>
         </nav>
@@ -175,7 +178,7 @@
                             aria-expanded="false"
                             aria-controls="estFiltersPanel"
                         >
-                            <span aria-hidden="true">🎛️</span>
+                            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
                             <span data-i18n="filtersBtn">Filtros</span>
                             <span class="filter-count-badge" id="estFilterBadge" hidden>0</span>
                         </button>
@@ -197,7 +200,7 @@
                             </select>
                         </div>
                         <button type="button" id="estResetFiltersBtn" class="action-btn action-btn-secondary">
-                            <span aria-hidden="true">↺</span>
+                            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
                             <span data-i18n="clearFilters">Limpiar</span>
                         </button>
                     </div>
@@ -286,7 +289,7 @@
                         <div class="map-header">
                             <div class="map-title-wrap">
                                 <h2 class="chart-title">
-                                    <span aria-hidden="true">🗺️</span>
+                                    <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
                                     <span data-i18n="mapTitle">Mapa de Proyectos Apostados</span>
                                 </h2>
                                 <div class="map-geocode-status" id="mapGeocodeStatus" aria-live="polite"></div>
@@ -300,16 +303,16 @@
                                     aria-expanded="false"
                                     aria-controls="mapFiltersPanel"
                                 >
-                                    <span aria-hidden="true">🎛️</span>
+                                    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
                                     <span data-i18n="filtersBtn">Filtros</span>
                                     <span class="filter-count-badge" id="mapFilterBadge" hidden>0</span>
                                 </button>
                                 <button type="button" id="mapFitBoundsBtn" class="action-btn">
-                                    <span aria-hidden="true">🎯</span>
+                                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg>
                                     <span data-i18n="mapFitBounds">Ajustar vista</span>
                                 </button>
                                 <button type="button" id="mapResetFiltersBtn" class="action-btn action-btn-secondary">
-                                    <span aria-hidden="true">↺</span>
+                                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
                                     <span data-i18n="clearFilters">Limpiar</span>
                                 </button>
                             </div>
@@ -345,7 +348,7 @@
                                             data-i18n-title="mapOriginPickTitle"
                                             aria-pressed="false"
                                         >
-                                            📍
+                                            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
                                         </button>
                                     </div>
                                 </div>
@@ -403,9 +406,9 @@
 
                         <div class="map-summary-bar">
                             <div class="toolbar-metrics" id="mapMetrics">
-                                <span class="metric-pill" id="mapMetricCount">📍 Proyectos: 0</span>
-                                <span class="metric-pill" id="mapMetricValue">💰 Valor: $0</span>
-                                <span class="metric-pill" id="mapMetricAvgDist">📏 Dist. prom.: —</span>
+                                <span class="metric-pill" id="mapMetricCount">Proyectos: 0</span>
+                                <span class="metric-pill" id="mapMetricValue">Valor: $0</span>
+                                <span class="metric-pill" id="mapMetricAvgDist">Dist. prom.: —</span>
                             </div>
                         </div>
 

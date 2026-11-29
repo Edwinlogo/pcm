@@ -22,7 +22,7 @@ function initApp() {
 
     // Mostrar notificación de bienvenida
     setTimeout(() => {
-        showNotification(t('notifWelcomeTitle'), t('notifWelcomeBody'));
+        showNotification(t('notifWelcomeTitle'), t('notifWelcomeBody'), 'info');
     }, 900);
 }
 

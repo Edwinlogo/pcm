@@ -577,9 +577,9 @@ function buildMarkerPopupHtml(group) {
             <div class="map-popup-header">
                 <div class="map-popup-address">${escapeHtml(group.address)}</div>
                 <div class="map-popup-meta">
-                    <span>📍 ${group.distance.toFixed(1)} mi</span>
-                    <span>📋 ${group.projects.length} ${escapeHtml(projectWord)}</span>
-                    ${hasAnyValue && group.projects.length > 1 ? `<span>💰 ${escapeHtml(formatCurrency(totalValue))}</span>` : ''}
+                    <span>${iconSvg('mapPin', 'ui-icon-sm')}${group.distance.toFixed(1)} mi</span>
+                    <span>${iconSvg('list', 'ui-icon-sm')}${group.projects.length} ${escapeHtml(projectWord)}</span>
+                    ${hasAnyValue && group.projects.length > 1 ? `<span>${iconSvg('dollar', 'ui-icon-sm')}${escapeHtml(formatCurrency(totalValue))}</span>` : ''}
                 </div>
             </div>
             <div class="map-popup-list">${itemsHtml}</div>
@@ -601,7 +601,7 @@ function renderOriginAndRings() {
 
     const originIcon = L.divIcon({
         className: 'pcm-pin-wrapper',
-        html: `<div class="pcm-origin-pin" title="${escapeHtml(t('legendOrigin'))}">🏢</div>`,
+        html: `<div class="pcm-origin-pin" title="${escapeHtml(t('legendOrigin'))}">${iconSvg('building', 'ui-icon-sm')}</div>`,
         iconSize: [30, 30],
         iconAnchor: [15, 15]
     });
@@ -609,7 +609,7 @@ function renderOriginAndRings() {
     L.marker([lat, lng], { icon: originIcon, zIndexOffset: 1000 })
         .bindPopup(
             `<div class="map-popup-header" style="border:none;margin:0;padding:0;">
-                <div class="map-popup-address">${escapeHtml(t('popupOriginTitle'))}</div>
+                <div class="map-popup-address">${iconSvg('building', 'ui-icon-sm')}<span>${escapeHtml(t('popupOriginTitle'))}</span></div>
                 <div class="map-popup-row" style="margin-top:4px;">${escapeHtml(displayLabel)}</div>
             </div>`
         )
@@ -689,16 +689,16 @@ function updateMapMetrics({ visibleProjects, totalEstimated, missingLocationCoun
         const suffix = missingLocationCount > 0
             ? t('mapMetricNoAddr', { count: missingLocationCount })
             : '';
-        countEl.textContent = `📍 ${t('mapMetricProjects', { shown: shownCount, total: totalEstimated })}${suffix}`;
+        countEl.innerHTML = `${iconSvg('mapPin', 'ui-icon-sm')}<span>${escapeHtml(t('mapMetricProjects', { shown: shownCount, total: totalEstimated }) + suffix)}</span>`;
     }
 
     if (valueEl) {
-        valueEl.textContent = `💰 ${t('mapMetricValue', { value: formatCurrency(totalValue) })}`;
+        valueEl.innerHTML = `${iconSvg('dollar', 'ui-icon-sm')}<span>${escapeHtml(t('mapMetricValue', { value: formatCurrency(totalValue) }))}</span>`;
     }
 
     if (avgDistEl) {
         const distText = avgDist !== null ? `${avgDist.toFixed(1)} mi` : '—';
-        avgDistEl.textContent = `📏 ${t('mapMetricAvgDist', { dist: distText })}`;
+        avgDistEl.innerHTML = `${iconSvg('compass', 'ui-icon-sm')}<span>${escapeHtml(t('mapMetricAvgDist', { dist: distText }))}</span>`;
     }
 
     updateFilterCountBadge('mapFilterBadge', 'mapToggleFiltersBtn', countActiveMapFilters());
@@ -992,7 +992,7 @@ function initMapControls() {
             pickOriginBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
         }
         if (next) {
-            showNotification(t('notifPickOriginTitle'), t('notifPickOriginBody'));
+            showNotification(t('notifPickOriginTitle'), t('notifPickOriginBody'), 'mapPin');
         }
     }
 
