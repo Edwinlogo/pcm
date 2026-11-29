@@ -861,6 +861,50 @@ select:focus-visible {
     border: 1px solid var(--border-subtle);
 }
 
+/* Modo maximizado / pantalla completa del mapa */
+body.map-fullscreen-open {
+    overflow: hidden;
+}
+
+.map-card.is-fullscreen,
+.map-card:fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    border: none;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-elevated);
+    overflow: hidden;
+}
+
+.map-card.is-fullscreen .filters-drawer,
+.map-card:fullscreen .filters-drawer {
+    max-height: 36vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+.map-card.is-fullscreen .map-container,
+.map-card:fullscreen .map-container {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 240px;
+}
+
+.map-card.is-fullscreen .map-legend,
+.map-card:fullscreen .map-legend {
+    margin-top: 8px;
+    flex-shrink: 0;
+}
+
 #projectsMap {
     width: 100%;
     height: 100%;

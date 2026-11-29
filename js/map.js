@@ -10,6 +10,7 @@ const MAP_STATE = {
     initialized: false,
     controlsBound: false,
     pickingOrigin: false,
+    isFullscreen: false,
     hasFittedInitialBounds: false,
     geocodeCache: new Map(),
     pendingGeocodeKeys: new Set(),
@@ -723,6 +724,7 @@ function renderMap(options = {}) {
 
     if (refreshOptions) {
         refreshMapLayerControlLabels();
+        updateFullscreenButtonUI();
     }
 
     MAP_STATE.map.invalidateSize();
@@ -924,6 +926,78 @@ function resetMapFilters() {
 }
 
 /**
+ * Actualiza icono y tooltip del botón de pantalla completa del mapa
+ */
+function updateFullscreenButtonUI() {
+    const btn = document.getElementById('mapFullscreenBtn');
+    if (!btn) return;
+    const active = MAP_STATE.isFullscreen;
+    const label = t(active ? 'mapExitFullscreen' : 'mapFullscreen');
+    btn.innerHTML = iconSvg(active ? 'minimize' : 'maximize', 'ui-icon-sm');
+    btn.setAttribute('title', label);
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+}
+
+/**
+ * Aplica o revierte el estado maximizado/pantalla completa en el contenedor del mapa
+ */
+function setMapFullscreenState(active) {
+    const mapCard = document.querySelector('.map-card');
+    if (!mapCard) return;
+
+    MAP_STATE.isFullscreen = Boolean(active);
+    mapCard.classList.toggle('is-fullscreen', MAP_STATE.isFullscreen);
+    document.body.classList.toggle('map-fullscreen-open', MAP_STATE.isFullscreen);
+    updateFullscreenButtonUI();
+
+    if (MAP_STATE.map) {
+        setTimeout(() => MAP_STATE.map && MAP_STATE.map.invalidateSize(), 60);
+        setTimeout(() => MAP_STATE.map && MAP_STATE.map.invalidateSize(), 260);
+    }
+}
+
+/**
+ * Alterna entre vista normal y pantalla completa (API nativa + fallback CSS para iOS/Safari)
+ */
+function toggleMapFullscreen() {
+    const mapCard = document.querySelector('.map-card');
+    if (!mapCard) return;
+
+    const nativeFsEl = document.fullscreenElement || document.webkitFullscreenElement;
+
+    if (!MAP_STATE.isFullscreen) {
+        setMapFullscreenState(true);
+        const reqFs = mapCard.requestFullscreen || mapCard.webkitRequestFullscreen;
+        if (typeof reqFs === 'function') {
+            try {
+                const maybePromise = reqFs.call(mapCard);
+                if (maybePromise && typeof maybePromise.catch === 'function') {
+                    maybePromise.catch(() => {
+                        // Mantener modo maximizado CSS si el navegador bloquea Fullscreen API
+                    });
+                }
+            } catch (_) {
+                // Mantener modo maximizado CSS
+            }
+        }
+    } else {
+        if (nativeFsEl) {
+            const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+            if (typeof exitFs === 'function') {
+                try {
+                    const maybePromise = exitFs.call(document);
+                    if (maybePromise && typeof maybePromise.catch === 'function') {
+                        maybePromise.catch(() => {});
+                    }
+                } catch (_) {}
+            }
+        }
+        setMapFullscreenState(false);
+    }
+}
+
+/**
  * Enlaza todos los eventos de los controles del mapa una sola vez
  */
 function initMapControls() {
@@ -942,10 +1016,37 @@ function initMapControls() {
     const costMaxEl = document.getElementById('mapCostMax');
     const fitBtn = document.getElementById('mapFitBoundsBtn');
     const resetBtn = document.getElementById('mapResetFiltersBtn');
+    const fullscreenBtn = document.getElementById('mapFullscreenBtn');
 
     if (!gcSelect) return;
 
     MAP_STATE.controlsBound = true;
+
+    if (fullscreenBtn) {
+        fullscreenBtn.addEventListener('click', toggleMapFullscreen);
+        updateFullscreenButtonUI();
+
+        const handleNativeFsChange = () => {
+            const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+            const mapCard = document.querySelector('.map-card');
+            if (!fsEl && MAP_STATE.isFullscreen) {
+                setMapFullscreenState(false);
+            } else if (fsEl && fsEl === mapCard && !MAP_STATE.isFullscreen) {
+                setMapFullscreenState(true);
+            } else if (MAP_STATE.map) {
+                setTimeout(() => MAP_STATE.map && MAP_STATE.map.invalidateSize(), 80);
+            }
+        };
+
+        document.addEventListener('fullscreenchange', handleNativeFsChange);
+        document.addEventListener('webkitfullscreenchange', handleNativeFsChange);
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && MAP_STATE.isFullscreen) {
+                setMapFullscreenState(false);
+            }
+        });
+    }
 
     // Botón desplegable "Filtros" del mapa
     if (toggleBtn && drawer) {
