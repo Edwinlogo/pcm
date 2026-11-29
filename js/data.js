@@ -129,7 +129,7 @@ function getEstimatedProjectDistanceMiles(project) {
     }
 
     if (!coords) return null;
-    const origin = CONFIG.MAP_CONFIG.origins[CONFIG.MAP_CONFIG.defaultOriginKey];
+    const origin = CONFIG.MAP_CONFIG.companyOrigin;
     return haversineMiles(origin.lat, origin.lng, coords.lat, coords.lng);
 }
 

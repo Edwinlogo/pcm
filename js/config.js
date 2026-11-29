@@ -36,17 +36,13 @@ const CONFIG = {
 
     // Configuración del mapa interactivo (Leaflet)
     MAP_CONFIG: {
-        defaultOriginKey: 'palm_coast',
         defaultZoom: 7,
         storageKey: 'pcm_geocode_cache_v1',
-        origins: {
-            palm_coast: { label: 'Palm Coast HQ (50 Leanni Way)', lat: 29.55465, lng: -81.23598 },
-            jacksonville: { label: 'Jacksonville, FL', lat: 30.33218, lng: -81.65565 },
-            orlando: { label: 'Orlando, FL', lat: 28.53834, lng: -81.37924 },
-            daytona: { label: 'Daytona Beach, FL', lat: 29.21081, lng: -81.02283 },
-            ocala: { label: 'Ocala, FL', lat: 29.18720, lng: -82.14009 },
-            tampa: { label: 'Tampa, FL', lat: 27.95058, lng: -82.45718 },
-            miami: { label: 'Miami, FL', lat: 25.76168, lng: -80.19179 }
+        companyOrigin: {
+            name: 'Palm Coast Masonry',
+            address: '113 Emerald Lake Dr, Palm Coast, FL 32137',
+            lat: 29.52314,
+            lng: -81.15808
         },
         valueTiers: [
             { max: 100000, color: '#38bdf8', label: '< $100K' },

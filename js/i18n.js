@@ -87,9 +87,6 @@ const TRANSLATIONS = {
 
         // Map section
         mapTitle: 'Mapa de Proyectos Apostados',
-        mapOrigin: 'Origen para distancia',
-        mapOriginCustom: 'Punto personalizado',
-        mapOriginPickTitle: 'Elegir punto de origen haciendo clic en el mapa',
         mapFitBounds: 'Ajustar vista',
         mapFullscreen: 'Pantalla completa',
         mapExitFullscreen: 'Salir de pantalla completa',
@@ -103,17 +100,15 @@ const TRANSLATIONS = {
         mapLayerOSM: 'Calles (OpenStreetMap)',
         mapLayerDark: 'Mapa Oscuro',
         mapLayerSat: 'Solo Satélite',
-        legendOrigin: 'Origen',
+        legendOrigin: 'Palm Coast Masonry',
         legendNoValue: 'Sin valor',
-        popupOriginTitle: 'Origen de distancia',
+        popupOriginTitle: 'Palm Coast Masonry',
         popupProjectSingle: 'proyecto',
         popupProjectPlural: 'proyectos',
         popupGC: 'GC',
         popupProposal: 'Propuesta',
         popupSubmitted: 'Enviado',
-        popupNoValue: 'Sin valor',
-        originPalmCoast: 'Palm Coast HQ (50 Leanni Way)',
-        originCustomLabel: 'Personalizado ({lat}, {lng})'
+        popupNoValue: 'Sin valor'
     },
     en: {
         // Header & Navigation
@@ -196,9 +191,6 @@ const TRANSLATIONS = {
 
         // Map section
         mapTitle: 'Submitted Projects Map',
-        mapOrigin: 'Distance origin',
-        mapOriginCustom: 'Custom point',
-        mapOriginPickTitle: 'Pick custom origin point by clicking on the map',
         mapFitBounds: 'Fit view',
         mapFullscreen: 'Fullscreen',
         mapExitFullscreen: 'Exit fullscreen',
@@ -212,17 +204,15 @@ const TRANSLATIONS = {
         mapLayerOSM: 'Streets (OpenStreetMap)',
         mapLayerDark: 'Dark Map',
         mapLayerSat: 'Satellite Only',
-        legendOrigin: 'Origin',
+        legendOrigin: 'Palm Coast Masonry',
         legendNoValue: 'No value',
-        popupOriginTitle: 'Distance origin',
+        popupOriginTitle: 'Palm Coast Masonry',
         popupProjectSingle: 'project',
         popupProjectPlural: 'projects',
         popupGC: 'GC',
         popupProposal: 'Proposal',
         popupSubmitted: 'Submitted',
-        popupNoValue: 'No value',
-        originPalmCoast: 'Palm Coast HQ (50 Leanni Way)',
-        originCustomLabel: 'Custom ({lat}, {lng})'
+        popupNoValue: 'No value'
     }
 };
 

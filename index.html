@@ -326,38 +326,12 @@
                         </div>
 
                         <div class="filters-drawer" id="mapFiltersPanel" hidden>
-                            <div class="filters-grid filters-grid-map">
+                            <div class="filters-grid">
                                 <div class="filter-group">
                                     <label for="mapFilterGC" class="filter-label" data-i18n="filterGC">General Contractor (GC)</label>
                                     <select id="mapFilterGC" class="compact-control">
                                         <option value="">Todos los GCs</option>
                                     </select>
-                                </div>
-
-                                <div class="filter-group">
-                                    <label for="mapOriginSelect" class="filter-label" data-i18n="mapOrigin">Origen para distancia</label>
-                                    <div class="map-origin-row">
-                                        <select id="mapOriginSelect" class="compact-control">
-                                            <option value="palm_coast" data-i18n="originPalmCoast">Palm Coast HQ (50 Leanni Way)</option>
-                                            <option value="jacksonville">Jacksonville, FL</option>
-                                            <option value="orlando">Orlando, FL</option>
-                                            <option value="daytona">Daytona Beach, FL</option>
-                                            <option value="ocala">Ocala, FL</option>
-                                            <option value="tampa">Tampa, FL</option>
-                                            <option value="miami">Miami, FL</option>
-                                            <option value="custom" data-i18n="mapOriginCustom">Punto personalizado</option>
-                                        </select>
-                                        <button
-                                            type="button"
-                                            id="mapPickOriginBtn"
-                                            class="action-btn action-btn-icon"
-                                            title="Elegir punto de origen haciendo clic en el mapa"
-                                            data-i18n-title="mapOriginPickTitle"
-                                            aria-pressed="false"
-                                        >
-                                            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                                        </button>
-                                    </div>
                                 </div>
 
                                 <div class="filter-group">
@@ -424,7 +398,7 @@
                         </div>
 
                         <div class="map-legend" aria-label="Leyenda del mapa">
-                            <span class="map-legend-item"><span class="map-dot map-dot-origin"></span><span data-i18n="legendOrigin">Origen</span></span>
+                            <span class="map-legend-item"><span class="map-dot map-dot-origin"></span><span data-i18n="legendOrigin">Palm Coast Masonry</span></span>
                             <span class="map-legend-item"><span class="map-dot map-dot-tier1"></span>&lt; $100K</span>
                             <span class="map-legend-item"><span class="map-dot map-dot-tier2"></span>$100K – $500K</span>
                             <span class="map-legend-item"><span class="map-dot map-dot-tier3"></span>$500K – $1M</span>

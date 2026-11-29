@@ -9,17 +9,16 @@ const MAP_STATE = {
     ringsLayer: null,
     initialized: false,
     controlsBound: false,
-    pickingOrigin: false,
     isFullscreen: false,
     hasFittedInitialBounds: false,
     geocodeCache: new Map(),
     pendingGeocodeKeys: new Set(),
     isGeocoding: false,
     origin: {
-        key: CONFIG.MAP_CONFIG.defaultOriginKey,
-        label: CONFIG.MAP_CONFIG.origins[CONFIG.MAP_CONFIG.defaultOriginKey].label,
-        lat: CONFIG.MAP_CONFIG.origins[CONFIG.MAP_CONFIG.defaultOriginKey].lat,
-        lng: CONFIG.MAP_CONFIG.origins[CONFIG.MAP_CONFIG.defaultOriginKey].lng
+        name: CONFIG.MAP_CONFIG.companyOrigin.name,
+        address: CONFIG.MAP_CONFIG.companyOrigin.address,
+        lat: CONFIG.MAP_CONFIG.companyOrigin.lat,
+        lng: CONFIG.MAP_CONFIG.companyOrigin.lng
     },
     filters: {
         gc: '',
@@ -369,12 +368,6 @@ function ensureLeafletMap() {
     const originLayer = L.layerGroup().addTo(map);
     clusterGroup.addTo(map);
 
-    map.on('click', event => {
-        if (!MAP_STATE.pickingOrigin) return;
-        const { lat, lng } = event.latlng;
-        setCustomOrigin(lat, lng);
-    });
-
     MAP_STATE.clusterGroup = clusterGroup;
     MAP_STATE.ringsLayer = ringsLayer;
     MAP_STATE.originLayer = originLayer;
@@ -386,51 +379,6 @@ function ensureLeafletMap() {
     }, 320);
 
     return true;
-}
-
-/**
- * Devuelve la etiqueta traducida del punto de origen activo
- */
-function getActiveOriginDisplayLabel() {
-    if (MAP_STATE.origin.key === 'palm_coast') {
-        return t('originPalmCoast');
-    }
-    if (MAP_STATE.origin.key === 'custom') {
-        return t('originCustomLabel', {
-            lat: MAP_STATE.origin.lat.toFixed(3),
-            lng: MAP_STATE.origin.lng.toFixed(3)
-        });
-    }
-    return MAP_STATE.origin.label;
-}
-
-/**
- * Establece un punto de origen personalizado al hacer clic en el mapa
- */
-function setCustomOrigin(lat, lng) {
-    MAP_STATE.origin = {
-        key: 'custom',
-        label: t('originCustomLabel', { lat: lat.toFixed(3), lng: lng.toFixed(3) }),
-        lat: Number(lat.toFixed(5)),
-        lng: Number(lng.toFixed(5))
-    };
-
-    MAP_STATE.pickingOrigin = false;
-
-    const mapEl = document.getElementById('projectsMap');
-    const pickBtn = document.getElementById('mapPickOriginBtn');
-    const originSelect = document.getElementById('mapOriginSelect');
-
-    if (mapEl) mapEl.classList.remove('picking-origin');
-    if (pickBtn) {
-        pickBtn.classList.remove('picking');
-        pickBtn.setAttribute('aria-pressed', 'false');
-    }
-    if (originSelect) {
-        originSelect.value = 'custom';
-    }
-
-    renderMap({ preserveView: true, refreshOptions: false });
 }
 
 /**
@@ -620,8 +568,7 @@ function renderOriginAndRings() {
     MAP_STATE.originLayer.clearLayers();
     MAP_STATE.ringsLayer.clearLayers();
 
-    const { lat, lng } = MAP_STATE.origin;
-    const displayLabel = getActiveOriginDisplayLabel();
+    const { lat, lng, address } = MAP_STATE.origin;
 
     const originIcon = L.divIcon({
         className: 'pcm-pin-wrapper',
@@ -634,7 +581,7 @@ function renderOriginAndRings() {
         .bindPopup(
             `<div class="map-popup-header" style="border:none;margin:0;padding:0;">
                 <div class="map-popup-address">${iconSvg('building', 'ui-icon-sm')}<span>${escapeHtml(t('popupOriginTitle'))}</span></div>
-                <div class="map-popup-row" style="margin-top:4px;">${escapeHtml(displayLabel)}</div>
+                <div class="map-popup-row" style="margin-top:4px;">${escapeHtml(address)}</div>
             </div>`
         )
         .addTo(MAP_STATE.originLayer);
@@ -916,7 +863,6 @@ function resetMapFilters() {
     const distMaxEl = document.getElementById('mapDistMax');
     const costMinEl = document.getElementById('mapCostMin');
     const costMaxEl = document.getElementById('mapCostMax');
-    const originSelect = document.getElementById('mapOriginSelect');
 
     if (gcSelect) gcSelect.value = '';
     if (dateMinEl) dateMinEl.value = '';
@@ -925,25 +871,6 @@ function resetMapFilters() {
     if (distMaxEl) distMaxEl.value = '';
     if (costMinEl) costMinEl.value = '';
     if (costMaxEl) costMaxEl.value = '';
-
-    const defaultKey = CONFIG.MAP_CONFIG.defaultOriginKey;
-    const defaultOrigin = CONFIG.MAP_CONFIG.origins[defaultKey];
-    MAP_STATE.origin = {
-        key: defaultKey,
-        label: defaultOrigin.label,
-        lat: defaultOrigin.lat,
-        lng: defaultOrigin.lng
-    };
-    if (originSelect) originSelect.value = defaultKey;
-
-    MAP_STATE.pickingOrigin = false;
-    const mapEl = document.getElementById('projectsMap');
-    const pickBtn = document.getElementById('mapPickOriginBtn');
-    if (mapEl) mapEl.classList.remove('picking-origin');
-    if (pickBtn) {
-        pickBtn.classList.remove('picking');
-        pickBtn.setAttribute('aria-pressed', 'false');
-    }
 
     applyMapFiltersFromUI(true, 'all');
 }
@@ -1025,8 +952,6 @@ function initMapControls() {
     const toggleBtn = document.getElementById('mapToggleFiltersBtn');
     const drawer = document.getElementById('mapFiltersPanel');
     const gcSelect = document.getElementById('mapFilterGC');
-    const originSelect = document.getElementById('mapOriginSelect');
-    const pickOriginBtn = document.getElementById('mapPickOriginBtn');
     const dateMinEl = document.getElementById('mapDateMin');
     const dateMaxEl = document.getElementById('mapDateMax');
     const distMinEl = document.getElementById('mapDistMin');
@@ -1074,45 +999,6 @@ function initMapControls() {
     }
 
     gcSelect.addEventListener('change', () => applyMapFiltersFromUI(true));
-
-    if (originSelect) {
-        originSelect.addEventListener('change', () => {
-            const key = originSelect.value;
-            if (key === 'custom') {
-                toggleOriginPicker(true);
-                return;
-            }
-            const preset = CONFIG.MAP_CONFIG.origins[key];
-            if (preset) {
-                toggleOriginPicker(false);
-                MAP_STATE.origin = {
-                    key,
-                    label: preset.label,
-                    lat: preset.lat,
-                    lng: preset.lng
-                };
-                renderMap({ preserveView: true, refreshOptions: false });
-            }
-        });
-    }
-
-    function toggleOriginPicker(forceState) {
-        const next = typeof forceState === 'boolean' ? forceState : !MAP_STATE.pickingOrigin;
-        MAP_STATE.pickingOrigin = next;
-        const mapEl = document.getElementById('projectsMap');
-        if (mapEl) mapEl.classList.toggle('picking-origin', next);
-        if (pickOriginBtn) {
-            pickOriginBtn.classList.toggle('picking', next);
-            pickOriginBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
-        }
-        if (next) {
-            showNotification(t('notifPickOriginTitle'), t('notifPickOriginBody'), 'mapPin');
-        }
-    }
-
-    if (pickOriginBtn) {
-        pickOriginBtn.addEventListener('click', () => toggleOriginPicker());
-    }
 
     [dateMinEl, dateMaxEl].forEach(input => {
         if (input) {
