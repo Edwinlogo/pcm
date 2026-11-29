@@ -1,4 +1,7 @@
-// Fondo de video continuo con YouTube IFrame API (reproducción completa secuencial sin sonido)
+// Fondo de video continuo con YouTube IFrame API limitado a 480p para carga rápida y bajo consumo
+
+const BG_VIDEO_WIDTH = 854;
+const BG_VIDEO_HEIGHT = 480;
 
 const BG_VIDEO_STATE = {
     player: null,
@@ -7,6 +10,34 @@ const BG_VIDEO_STATE = {
     isReady: false,
     pausedByFullscreen: false
 };
+
+/**
+ * Escala el reproductor de 854x480 por GPU para cubrir el viewport sin barras negras
+ * Mantener el iframe en 854x480 hace que YouTube entregue stream 480p en lugar de 1080p/4K.
+ */
+function updateBackgroundVideoScale() {
+    const frame = document.getElementById('videoBgFrame');
+    if (!frame) return;
+
+    const scaleX = window.innerWidth / BG_VIDEO_WIDTH;
+    const scaleY = window.innerHeight / BG_VIDEO_HEIGHT;
+    const coverScale = Math.max(scaleX, scaleY) * 1.08;
+    frame.style.transform = `translate(-50%, -50%) scale(${coverScale.toFixed(4)})`;
+}
+
+/**
+ * Solicita calidad 480p ('large') cuando la API lo permita
+ */
+function request480pQuality(player) {
+    if (!player) return;
+    try {
+        if (typeof player.setPlaybackQuality === 'function') {
+            player.setPlaybackQuality('large');
+        }
+    } catch (_) {
+        // El tamaño 854x480 del iframe ya limita el bitrate adaptativo a 480p
+    }
+}
 
 /**
  * Inicializa el video de fondo de YouTube si el usuario no prefiere movimiento reducido
@@ -24,6 +55,8 @@ function initBackgroundVideo() {
     }
 
     BG_VIDEO_STATE.videos = videos;
+    updateBackgroundVideoScale();
+    window.addEventListener('resize', debounce(updateBackgroundVideoScale, 150));
 
     const createPlayer = () => {
         if (BG_VIDEO_STATE.player || !window.YT || typeof window.YT.Player !== 'function') return;
@@ -39,6 +72,7 @@ function initBackgroundVideo() {
             playsinline: 1,
             rel: 0,
             loop: 1,
+            vq: 'large',
             playlist: videos.join(',')
         };
         if (window.location.protocol === 'https:' || window.location.protocol === 'http:') {
@@ -47,6 +81,8 @@ function initBackgroundVideo() {
 
         BG_VIDEO_STATE.player = new window.YT.Player('bgVideoPlayer', {
             host: 'https://www.youtube-nocookie.com',
+            width: String(BG_VIDEO_WIDTH),
+            height: String(BG_VIDEO_HEIGHT),
             videoId: videos[0],
             playerVars,
             events: {
@@ -54,11 +90,15 @@ function initBackgroundVideo() {
                     BG_VIDEO_STATE.isReady = true;
                     event.target.mute();
                     event.target.setLoop(true);
+                    request480pQuality(event.target);
                     if (!document.hidden && !BG_VIDEO_STATE.pausedByFullscreen) {
                         event.target.playVideo();
                     }
                 },
                 onStateChange(event) {
+                    if (event.data === window.YT.PlayerState.BUFFERING || event.data === window.YT.PlayerState.PLAYING) {
+                        request480pQuality(event.target);
+                    }
                     if (event.data === window.YT.PlayerState.PLAYING) {
                         container.classList.add('is-ready');
                         if (typeof event.target.getPlaylistIndex === 'function') {
@@ -66,15 +106,20 @@ function initBackgroundVideo() {
                             if (idx >= 0) BG_VIDEO_STATE.currentIndex = idx;
                         }
                     } else if (event.data === window.YT.PlayerState.ENDED) {
-                        // Respaldo para garantizar ciclo continuo entre todos los videos completos
                         BG_VIDEO_STATE.currentIndex = (BG_VIDEO_STATE.currentIndex + 1) % BG_VIDEO_STATE.videos.length;
-                        event.target.loadVideoById(BG_VIDEO_STATE.videos[BG_VIDEO_STATE.currentIndex]);
+                        event.target.loadVideoById({
+                            videoId: BG_VIDEO_STATE.videos[BG_VIDEO_STATE.currentIndex],
+                            suggestedQuality: 'large'
+                        });
                     }
                 },
                 onError() {
                     if (BG_VIDEO_STATE.videos.length > 1 && BG_VIDEO_STATE.player) {
                         BG_VIDEO_STATE.currentIndex = (BG_VIDEO_STATE.currentIndex + 1) % BG_VIDEO_STATE.videos.length;
-                        BG_VIDEO_STATE.player.loadVideoById(BG_VIDEO_STATE.videos[BG_VIDEO_STATE.currentIndex]);
+                        BG_VIDEO_STATE.player.loadVideoById({
+                            videoId: BG_VIDEO_STATE.videos[BG_VIDEO_STATE.currentIndex],
+                            suggestedQuality: 'large'
+                        });
                     } else {
                         container.classList.remove('is-ready');
                     }
