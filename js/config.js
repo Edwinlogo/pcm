@@ -34,14 +34,26 @@ const CONFIG = {
         { bg: 'rgba(56, 189, 248, 0.75)', border: '#38bdf8' }
     ],
 
-    // Configuración del mapa
+    // Configuración del mapa interactivo (Leaflet)
     MAP_CONFIG: {
-        bgColor: 'rgba(20, 20, 30, 0.9)',
-        gridColor: 'rgba(255, 255, 255, 0.08)',
-        markerColor: '#677737',
-        markerGlow: 'rgba(103, 119, 55, 0.35)',
-        gridSize: 50,
-        connectionDistance: 160,
-        maxConnections: 120
+        defaultOriginKey: 'palm_coast',
+        defaultZoom: 7,
+        storageKey: 'pcm_geocode_cache_v1',
+        origins: {
+            palm_coast: { label: 'Palm Coast HQ (50 Leanni Way)', lat: 29.55465, lng: -81.23598 },
+            jacksonville: { label: 'Jacksonville, FL', lat: 30.33218, lng: -81.65565 },
+            orlando: { label: 'Orlando, FL', lat: 28.53834, lng: -81.37924 },
+            daytona: { label: 'Daytona Beach, FL', lat: 29.21081, lng: -81.02283 },
+            ocala: { label: 'Ocala, FL', lat: 29.18720, lng: -82.14009 },
+            tampa: { label: 'Tampa, FL', lat: 27.95058, lng: -82.45718 },
+            miami: { label: 'Miami, FL', lat: 25.76168, lng: -80.19179 }
+        },
+        valueTiers: [
+            { max: 100000, color: '#38bdf8', label: '< $100K' },
+            { max: 500000, color: '#10b981', label: '$100K – $500K' },
+            { max: 1000000, color: '#f59e0b', label: '$500K – $1M' },
+            { max: Infinity, color: '#f43f5e', label: '≥ $1M' }
+        ],
+        unknownColor: '#94a3b8'
     }
 };

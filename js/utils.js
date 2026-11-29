@@ -187,3 +187,83 @@ function truncateText(text, maxLength) {
     if (str.length <= maxLength) return str;
     return str.substring(0, maxLength) + '...';
 }
+
+/**
+ * Normaliza una ubicación para usarla como clave de búsqueda/caché
+ */
+function normalizeLocationKey(raw) {
+    if (typeof raw !== 'string') return '';
+    return raw.replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/**
+ * Obtiene el valor bruto de la propuesta (Total Cost USD) de un proyecto
+ */
+function getProjectCostRaw(project) {
+    if (!project) return '';
+    return (
+        project['Total Cost (USD)'] ||
+        project['Total Cost'] ||
+        project['Proposal Value'] ||
+        ''
+    );
+}
+
+/**
+ * Parsea el valor numérico de una propuesta en USD.
+ * Soporta formatos estándar ("$ 994,500"), negativos contables ("$ (10,626)"),
+ * y propuestas multi-opción ("$105,900 / $429,200" -> usa el valor mayor).
+ */
+function parseProposalCost(raw) {
+    if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+    if (typeof raw !== 'string') return null;
+
+    const trimmed = raw.trim();
+    if (!trimmed || /^\$?\s*[-–—]+$/.test(trimmed)) return null;
+
+    // Formato contable negativo: "$ (10,626)" o "($10,626)"
+    const negativeMatch = /\(\s*\$?\s*([\d,]+(?:\.\d+)?)\s*\)/.exec(trimmed);
+    if (negativeMatch && !trimmed.includes('/')) {
+        const val = parseFloat(negativeMatch[1].replace(/,/g, ''));
+        return Number.isFinite(val) ? -val : null;
+    }
+
+    // Extraer todos los montos (ej. "$105,900 / $429,200" o "A $2,800 / B $2,700")
+    const matches = trimmed.match(/[\d,]+(?:\.\d+)?/g);
+    if (!matches || matches.length === 0) return null;
+
+    const parsed = matches
+        .map(token => parseFloat(token.replace(/,/g, '')))
+        .filter(num => Number.isFinite(num));
+
+    if (parsed.length === 0) return null;
+    return Math.max(...parsed);
+}
+
+/**
+ * Formatea un número como moneda USD legible
+ */
+function formatCurrency(amount) {
+    if (typeof amount !== 'number' || !Number.isFinite(amount)) return 'N/A';
+    return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+    }).format(amount);
+}
+
+/**
+ * Calcula la distancia geodésica (Haversine) en millas entre dos puntos lat/lng
+ */
+function haversineMiles(lat1, lng1, lat2, lng2) {
+    const R = 3958.7613; // Radio medio de la Tierra en millas
+    const toRad = deg => (deg * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+}

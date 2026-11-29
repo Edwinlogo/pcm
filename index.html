@@ -9,6 +9,30 @@
     <!-- Resource Hints -->
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://docs.google.com">
+    <link rel="preconnect" href="https://basemaps.cartocdn.com" crossorigin>
+
+    <!-- External CSS (Leaflet + MarkerCluster) -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
+        integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+    >
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css"
+        integrity="sha512-ENrTWqddXrLJsQS2A86QmvA17PkJ0GVm1bqj5aTgpeMAfDKN2+SIOLpKG8R/6KkimnhTb+VW5qqUHB/r1zaRgg=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+    >
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css"
+        integrity="sha512-fYyZwU1wU0QWB4Yutd/Pvhy5J1oWAwFXun1pt+Bps04WSe4Aq6tyHlT4+MHSJhD8JlLfgLuC4CbCnX5KHSjyCg=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+    >
 
     <!-- CSS -->
     <link rel="stylesheet" href="css/styles.css">
@@ -26,12 +50,28 @@
         crossorigin="anonymous"
         defer
     ></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
+        integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+        defer
+    ></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"
+        integrity="sha512-TiMWaqipFi2Vqt4ugRzsF8oRoGFlFFuqIi30FFxEPNw58Ov9mOy6LgC05ysfkxwLE0xVeZtmr92wVg9siAFRWA=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+        defer
+    ></script>
 
     <!-- JavaScript Files -->
     <script src="js/config.js" defer></script>
     <script src="js/utils.js" defer></script>
+    <script src="js/geocode-cache.js" defer></script>
     <script src="js/data.js" defer></script>
     <script src="js/ui.js" defer></script>
+    <script src="js/map.js" defer></script>
     <script src="js/charts.js" defer></script>
     <script src="js/main.js" defer></script>
 </head>
@@ -108,10 +148,96 @@
                         <h2 class="chart-title">GC projects per month</h2>
                         <canvas id="contractorTimelineChart"></canvas>
                     </div>
-                    <div class="chart-container full-width">
-                        <h2 class="chart-title">Map</h2>
+                    <div class="chart-container full-width map-card">
+                        <div class="map-header">
+                            <h2 class="chart-title">🗺️ Mapa de Proyectos Apostados</h2>
+                            <div class="map-geocode-status" id="mapGeocodeStatus" aria-live="polite"></div>
+                        </div>
+
+                        <div class="map-filters" aria-label="Filtros del mapa de proyectos">
+                            <div class="map-filter-group">
+                                <label for="mapFilterGC" class="map-filter-label">General Contractor (GC)</label>
+                                <select id="mapFilterGC" class="map-control">
+                                    <option value="">Todos los GCs</option>
+                                </select>
+                            </div>
+
+                            <div class="map-filter-group">
+                                <label for="mapOriginSelect" class="map-filter-label">Origen para distancia</label>
+                                <div class="map-origin-row">
+                                    <select id="mapOriginSelect" class="map-control">
+                                        <option value="palm_coast">Palm Coast HQ (50 Leanni Way)</option>
+                                        <option value="jacksonville">Jacksonville, FL</option>
+                                        <option value="orlando">Orlando, FL</option>
+                                        <option value="daytona">Daytona Beach, FL</option>
+                                        <option value="ocala">Ocala, FL</option>
+                                        <option value="tampa">Tampa, FL</option>
+                                        <option value="miami">Miami, FL</option>
+                                        <option value="custom">Punto personalizado</option>
+                                    </select>
+                                    <button type="button" id="mapPickOriginBtn" class="map-btn map-btn-icon" title="Elegir punto de origen haciendo clic en el mapa" aria-pressed="false">
+                                        📍
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="map-filter-group">
+                                <span class="map-filter-label">Rango de distancia (mi)</span>
+                                <div class="map-range-inputs">
+                                    <input type="number" id="mapDistMin" class="map-control" min="0" step="5" placeholder="Mín mi" aria-label="Distancia mínima en millas">
+                                    <span class="map-range-sep">–</span>
+                                    <input type="number" id="mapDistMax" class="map-control" min="0" step="5" placeholder="Máx mi" aria-label="Distancia máxima en millas">
+                                </div>
+                                <div class="map-presets" data-preset-group="distance">
+                                    <button type="button" class="map-chip active" data-dist-min="" data-dist-max="">Todas</button>
+                                    <button type="button" class="map-chip" data-dist-min="0" data-dist-max="25">≤ 25 mi</button>
+                                    <button type="button" class="map-chip" data-dist-min="0" data-dist-max="50">≤ 50 mi</button>
+                                    <button type="button" class="map-chip" data-dist-min="0" data-dist-max="100">≤ 100 mi</button>
+                                    <button type="button" class="map-chip" data-dist-min="0" data-dist-max="200">≤ 200 mi</button>
+                                    <button type="button" class="map-chip" data-dist-min="200" data-dist-max="">&gt; 200 mi</button>
+                                </div>
+                            </div>
+
+                            <div class="map-filter-group">
+                                <span class="map-filter-label">Valor de propuesta (USD)</span>
+                                <div class="map-range-inputs">
+                                    <input type="number" id="mapCostMin" class="map-control" min="0" step="10000" placeholder="Mín $" aria-label="Valor mínimo de propuesta en dólares">
+                                    <span class="map-range-sep">–</span>
+                                    <input type="number" id="mapCostMax" class="map-control" min="0" step="10000" placeholder="Máx $" aria-label="Valor máximo de propuesta en dólares">
+                                </div>
+                                <div class="map-presets" data-preset-group="cost">
+                                    <button type="button" class="map-chip active" data-cost-min="" data-cost-max="">Todos</button>
+                                    <button type="button" class="map-chip" data-cost-min="0" data-cost-max="100000">&lt; $100K</button>
+                                    <button type="button" class="map-chip" data-cost-min="100000" data-cost-max="500000">$100K–$500K</button>
+                                    <button type="button" class="map-chip" data-cost-min="500000" data-cost-max="1000000">$500K–$1M</button>
+                                    <button type="button" class="map-chip" data-cost-min="1000000" data-cost-max="">≥ $1M</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="map-summary-bar">
+                            <div class="map-metrics" id="mapMetrics">
+                                <span class="map-metric-pill" id="mapMetricCount">📍 Proyectos: 0</span>
+                                <span class="map-metric-pill" id="mapMetricValue">💰 Valor: $0</span>
+                                <span class="map-metric-pill" id="mapMetricAvgDist">📏 Dist. prom.: —</span>
+                            </div>
+                            <div class="map-actions">
+                                <button type="button" id="mapFitBoundsBtn" class="map-btn">🎯 Ajustar vista</button>
+                                <button type="button" id="mapResetFiltersBtn" class="map-btn map-btn-secondary">↺ Limpiar filtros</button>
+                            </div>
+                        </div>
+
                         <div class="map-container">
-                            <canvas id="mapCanvas"></canvas>
+                            <div id="projectsMap" role="region" aria-label="Mapa interactivo de proyectos apostados"></div>
+                        </div>
+
+                        <div class="map-legend" aria-label="Leyenda del mapa">
+                            <span class="map-legend-item"><span class="map-dot map-dot-origin"></span>Origen</span>
+                            <span class="map-legend-item"><span class="map-dot map-dot-tier1"></span>&lt; $100K</span>
+                            <span class="map-legend-item"><span class="map-dot map-dot-tier2"></span>$100K – $500K</span>
+                            <span class="map-legend-item"><span class="map-dot map-dot-tier3"></span>$500K – $1M</span>
+                            <span class="map-legend-item"><span class="map-dot map-dot-tier4"></span>≥ $1M</span>
+                            <span class="map-legend-item"><span class="map-dot map-dot-unknown"></span>Sin valor</span>
                         </div>
                     </div>
                 </div>

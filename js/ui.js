@@ -161,9 +161,9 @@ function switchTab(tabName) {
         if (DATA_STATE.dirtyTabs.analytics) {
             renderCharts();
             DATA_STATE.dirtyTabs.analytics = false;
-        } else {
-            // Asegurar dimensiones correctas al volver a mostrar el mapa
-            renderMap();
+        } else if (typeof invalidateProjectMap === 'function') {
+            // Asegurar dimensiones correctas de Leaflet al volver a mostrar la pestaña
+            invalidateProjectMap();
         }
     }
 }
@@ -191,7 +191,7 @@ function handleViewportResize() {
         }
     }
 
-    if (DATA_STATE.activeTab === 'analytics') {
-        renderMap();
+    if (DATA_STATE.activeTab === 'analytics' && typeof invalidateProjectMap === 'function') {
+        invalidateProjectMap();
     }
 }
