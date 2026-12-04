@@ -913,6 +913,13 @@ select:focus-visible {
     gap: 5px;
 }
 
+.card-summary-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+}
+
 .card-summary-date {
     display: inline-flex;
     align-items: center;
@@ -920,6 +927,23 @@ select:focus-visible {
     font-size: 0.8rem;
     font-weight: 600;
     color: var(--text-muted);
+}
+
+.card-summary-cost {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    background: var(--surface-pill);
+    border: 1px solid var(--border-subtle);
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+}
+
+[data-theme="light"] .card-summary-cost {
+    color: #047857;
 }
 
 .card-chevron {

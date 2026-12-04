@@ -125,14 +125,21 @@ function createProjectCard(project, isPending) {
         card.setAttribute('aria-expanded', 'false');
 
         const compactDate = submissionDate || '—';
+        const rawCost = (getProjectCostRaw(project) || '').trim();
+        const compactCost = rawCost && !/^\$?\s*[-–—]+$/.test(rawCost)
+            ? rawCost.replace(/^\$\s+/, '$')
+            : '—';
 
         card.innerHTML = `
             <div class="card-summary">
                 <div class="card-summary-main">
                     <div class="card-title">${escapeHtml(title)}</div>
-                    <div class="card-summary-date">
-                        ${iconSvg('calendar', 'ui-icon-sm')}
-                        <span>${escapeHtml(compactDate)}</span>
+                    <div class="card-summary-meta">
+                        <span class="card-summary-date">
+                            ${iconSvg('calendar', 'ui-icon-sm')}
+                            <span>${escapeHtml(compactDate)}</span>
+                        </span>
+                        <span class="card-summary-cost">${escapeHtml(compactCost)}</span>
                     </div>
                 </div>
                 <span class="card-chevron" aria-hidden="true">${iconSvg('chevronDown')}</span>
