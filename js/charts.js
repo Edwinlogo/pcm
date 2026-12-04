@@ -61,19 +61,15 @@ function formatMonthLabel(monthKey) {
 }
 
 /**
- * Renderiza todos los gráficos y el mapa de proyectos apostados
+ * Renderiza todos los gráficos de la pestaña Estadísticas
  */
-function renderCharts(options = {}) {
-    const { preserveMapView = false } = options;
+function renderCharts() {
     const allProjects = [...DATA_STATE.pendingData, ...DATA_STATE.estimatedData];
     const contractorCounts = getContractorCounts(allProjects);
 
     renderTopContractorsChart(contractorCounts);
     renderTimelineChart();
     renderContractorTimelineChart(contractorCounts);
-    if (typeof renderMap === 'function') {
-        renderMap({ preserveView: preserveMapView, refreshOptions: true });
-    }
 }
 
 /**

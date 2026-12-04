@@ -216,7 +216,7 @@ async function processMissingGeocodes(missingEntries) {
 
     MAP_STATE.isGeocoding = false;
 
-    if (resolvedAny && DATA_STATE.activeTab === 'analytics') {
+    if (resolvedAny && DATA_STATE.activeTab === 'map') {
         renderMap({ preserveView: true, refreshOptions: false });
     }
 }
@@ -847,7 +847,7 @@ function invalidateProjectMap() {
         setTimeout(() => {
             if (MAP_STATE.map) MAP_STATE.map.invalidateSize();
         }, 320);
-    } else if (DATA_STATE.activeTab === 'analytics') {
+    } else if (DATA_STATE.activeTab === 'map') {
         renderMap({ preserveView: false, refreshOptions: true });
     }
 }

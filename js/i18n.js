@@ -29,6 +29,7 @@ const TRANSLATIONS = {
         tabPending: 'En Estimación',
         tabEstimated: 'Estimados & Enviados',
         tabAnalytics: 'Estadísticas',
+        tabMap: 'Mapa',
         loading: 'Cargando datos...',
         loadMore: 'Cargar más proyectos',
         langToggleTitle: 'Cambiar idioma a Inglés',
@@ -135,6 +136,7 @@ const TRANSLATIONS = {
         tabPending: 'In Estimation',
         tabEstimated: 'Estimated & Submitted',
         tabAnalytics: 'Statistics',
+        tabMap: 'Map',
         loading: 'Loading data...',
         loadMore: 'Load more projects',
         langToggleTitle: 'Switch language to Spanish',
@@ -469,6 +471,7 @@ function toggleLanguage() {
     DATA_STATE.dirtyTabs.pending = true;
     DATA_STATE.dirtyTabs.estimated = true;
     DATA_STATE.dirtyTabs.analytics = true;
+    DATA_STATE.dirtyTabs.map = true;
 
     if (typeof renderActiveTab === 'function') {
         renderActiveTab();
@@ -489,7 +492,7 @@ function toggleTheme() {
 
     // Actualizar colores de ejes y leyendas de Chart.js en vivo
     if (DATA_STATE.activeTab === 'analytics' && typeof renderCharts === 'function') {
-        renderCharts({ preserveMapView: true });
+        renderCharts();
     } else {
         DATA_STATE.dirtyTabs.analytics = true;
     }

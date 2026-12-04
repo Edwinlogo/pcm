@@ -243,6 +243,10 @@
                 <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
                 <span data-i18n="tabAnalytics">Estadísticas</span>
             </button>
+            <button type="button" id="tab-map" class="tab" data-tab="map" role="tab" aria-selected="false" aria-controls="map">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+                <span data-i18n="tabMap">Mapa</span>
+            </button>
         </nav>
 
         <main>
@@ -364,119 +368,122 @@
                         <h2 class="chart-title" data-i18n="chartGCTimeline">Proyectos por GC al mes (Top 5)</h2>
                         <canvas id="contractorTimelineChart"></canvas>
                     </div>
-                    <div class="chart-container full-width map-card">
-                        <div class="map-header">
-                            <div class="map-title-wrap">
-                                <h2 class="chart-title">
-                                    <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
-                                    <span data-i18n="mapTitle">Mapa de Proyectos Enviados</span>
-                                </h2>
-                                <div class="map-geocode-status" id="mapGeocodeStatus" aria-live="polite"></div>
+                </div>
+            </section>
+
+            <section id="map" class="tab-content" role="tabpanel" aria-labelledby="tab-map">
+                <div class="chart-container full-width map-card">
+                    <div class="map-header">
+                        <div class="map-title-wrap">
+                            <h2 class="chart-title">
+                                <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+                                <span data-i18n="mapTitle">Mapa de Proyectos Enviados</span>
+                            </h2>
+                            <div class="map-geocode-status" id="mapGeocodeStatus" aria-live="polite"></div>
+                        </div>
+
+                        <div class="map-toolbar-actions">
+                            <button
+                                type="button"
+                                id="mapToggleFiltersBtn"
+                                class="filter-toggle-btn"
+                                aria-expanded="false"
+                                aria-controls="mapFiltersPanel"
+                            >
+                                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
+                                <span data-i18n="filtersBtn">Filtros</span>
+                                <span class="filter-count-badge" id="mapFilterBadge" hidden>0</span>
+                            </button>
+                            <button type="button" id="mapFitBoundsBtn" class="action-btn">
+                                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg>
+                                <span data-i18n="mapFitBounds">Ajustar vista</span>
+                            </button>
+                            <button type="button" id="mapResetFiltersBtn" class="action-btn action-btn-secondary">
+                                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                                <span data-i18n="clearFilters">Limpiar</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="filters-drawer" id="mapFiltersPanel" hidden>
+                        <div class="filters-grid">
+                            <div class="filter-group">
+                                <label for="mapFilterGC" class="filter-label" data-i18n="filterGC">General Contractor (GC)</label>
+                                <select id="mapFilterGC" class="compact-control">
+                                    <option value="">Todos los GCs</option>
+                                </select>
                             </div>
 
-                            <div class="map-toolbar-actions">
-                                <button
-                                    type="button"
-                                    id="mapToggleFiltersBtn"
-                                    class="filter-toggle-btn"
-                                    aria-expanded="false"
-                                    aria-controls="mapFiltersPanel"
-                                >
-                                    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
-                                    <span data-i18n="filtersBtn">Filtros</span>
-                                    <span class="filter-count-badge" id="mapFilterBadge" hidden>0</span>
-                                </button>
-                                <button type="button" id="mapFitBoundsBtn" class="action-btn">
-                                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg>
-                                    <span data-i18n="mapFitBounds">Ajustar vista</span>
-                                </button>
-                                <button type="button" id="mapResetFiltersBtn" class="action-btn action-btn-secondary">
-                                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-                                    <span data-i18n="clearFilters">Limpiar</span>
-                                </button>
+                            <div class="filter-group">
+                                <span class="filter-label" data-i18n="filterDateRange">Rango de fechas (Envío)</span>
+                                <div class="range-inputs">
+                                    <input type="date" id="mapDateMin" class="compact-control" aria-label="Fecha desde">
+                                    <span class="range-sep">–</span>
+                                    <input type="date" id="mapDateMax" class="compact-control" aria-label="Fecha hasta">
+                                </div>
+                                <div class="preset-chips" data-preset-group="date">
+                                    <button type="button" class="chip active" data-date-preset="all" data-i18n="presetAllDates">Todas</button>
+                                    <button type="button" class="chip" data-date-preset="30d" data-i18n="preset30d">30d</button>
+                                    <button type="button" class="chip" data-date-preset="90d" data-i18n="preset90d">90d</button>
+                                    <button type="button" class="chip" data-date-preset="1y" data-i18n="preset1y">1 año</button>
+                                    <button type="button" class="chip" data-date-preset="ytd" data-i18n="presetYTD">Este año</button>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="filters-drawer" id="mapFiltersPanel" hidden>
-                            <div class="filters-grid">
-                                <div class="filter-group">
-                                    <label for="mapFilterGC" class="filter-label" data-i18n="filterGC">General Contractor (GC)</label>
-                                    <select id="mapFilterGC" class="compact-control">
-                                        <option value="">Todos los GCs</option>
-                                    </select>
+                            <div class="filter-group">
+                                <span class="filter-label" data-i18n="filterDistRange">Rango de distancia (mi)</span>
+                                <div class="range-inputs">
+                                    <input type="number" id="mapDistMin" class="compact-control" min="0" step="5" placeholder="Mín mi" data-i18n-placeholder="distMinPlaceholder" aria-label="Distancia mínima">
+                                    <span class="range-sep">–</span>
+                                    <input type="number" id="mapDistMax" class="compact-control" min="0" step="5" placeholder="Máx mi" data-i18n-placeholder="distMaxPlaceholder" aria-label="Distancia máxima">
                                 </div>
-
-                                <div class="filter-group">
-                                    <span class="filter-label" data-i18n="filterDateRange">Rango de fechas (Envío)</span>
-                                    <div class="range-inputs">
-                                        <input type="date" id="mapDateMin" class="compact-control" aria-label="Fecha desde">
-                                        <span class="range-sep">–</span>
-                                        <input type="date" id="mapDateMax" class="compact-control" aria-label="Fecha hasta">
-                                    </div>
-                                    <div class="preset-chips" data-preset-group="date">
-                                        <button type="button" class="chip active" data-date-preset="all" data-i18n="presetAllDates">Todas</button>
-                                        <button type="button" class="chip" data-date-preset="30d" data-i18n="preset30d">30d</button>
-                                        <button type="button" class="chip" data-date-preset="90d" data-i18n="preset90d">90d</button>
-                                        <button type="button" class="chip" data-date-preset="1y" data-i18n="preset1y">1 año</button>
-                                        <button type="button" class="chip" data-date-preset="ytd" data-i18n="presetYTD">Este año</button>
-                                    </div>
+                                <div class="preset-chips" data-preset-group="distance">
+                                    <button type="button" class="chip active" data-dist-min="" data-dist-max="" data-i18n="presetAllDist">Todas</button>
+                                    <button type="button" class="chip" data-dist-min="0" data-dist-max="25">≤ 25</button>
+                                    <button type="button" class="chip" data-dist-min="0" data-dist-max="50">≤ 50</button>
+                                    <button type="button" class="chip" data-dist-min="0" data-dist-max="100">≤ 100</button>
+                                    <button type="button" class="chip" data-dist-min="0" data-dist-max="200">≤ 200</button>
+                                    <button type="button" class="chip" data-dist-min="200" data-dist-max="">&gt; 200</button>
                                 </div>
+                            </div>
 
-                                <div class="filter-group">
-                                    <span class="filter-label" data-i18n="filterDistRange">Rango de distancia (mi)</span>
-                                    <div class="range-inputs">
-                                        <input type="number" id="mapDistMin" class="compact-control" min="0" step="5" placeholder="Mín mi" data-i18n-placeholder="distMinPlaceholder" aria-label="Distancia mínima">
-                                        <span class="range-sep">–</span>
-                                        <input type="number" id="mapDistMax" class="compact-control" min="0" step="5" placeholder="Máx mi" data-i18n-placeholder="distMaxPlaceholder" aria-label="Distancia máxima">
-                                    </div>
-                                    <div class="preset-chips" data-preset-group="distance">
-                                        <button type="button" class="chip active" data-dist-min="" data-dist-max="" data-i18n="presetAllDist">Todas</button>
-                                        <button type="button" class="chip" data-dist-min="0" data-dist-max="25">≤ 25</button>
-                                        <button type="button" class="chip" data-dist-min="0" data-dist-max="50">≤ 50</button>
-                                        <button type="button" class="chip" data-dist-min="0" data-dist-max="100">≤ 100</button>
-                                        <button type="button" class="chip" data-dist-min="0" data-dist-max="200">≤ 200</button>
-                                        <button type="button" class="chip" data-dist-min="200" data-dist-max="">&gt; 200</button>
-                                    </div>
+                            <div class="filter-group">
+                                <span class="filter-label" data-i18n="filterCostRange">Valor de propuesta (USD)</span>
+                                <div class="range-inputs">
+                                    <input type="number" id="mapCostMin" class="compact-control" min="0" step="10000" placeholder="Mín $" data-i18n-placeholder="costMinPlaceholder" aria-label="Valor mínimo">
+                                    <span class="range-sep">–</span>
+                                    <input type="number" id="mapCostMax" class="compact-control" min="0" step="10000" placeholder="Máx $" data-i18n-placeholder="costMaxPlaceholder" aria-label="Valor máximo">
                                 </div>
-
-                                <div class="filter-group">
-                                    <span class="filter-label" data-i18n="filterCostRange">Valor de propuesta (USD)</span>
-                                    <div class="range-inputs">
-                                        <input type="number" id="mapCostMin" class="compact-control" min="0" step="10000" placeholder="Mín $" data-i18n-placeholder="costMinPlaceholder" aria-label="Valor mínimo">
-                                        <span class="range-sep">–</span>
-                                        <input type="number" id="mapCostMax" class="compact-control" min="0" step="10000" placeholder="Máx $" data-i18n-placeholder="costMaxPlaceholder" aria-label="Valor máximo">
-                                    </div>
-                                    <div class="preset-chips" data-preset-group="cost">
-                                        <button type="button" class="chip active" data-cost-min="" data-cost-max="" data-i18n="presetAllCost">Todos</button>
-                                        <button type="button" class="chip" data-cost-min="0" data-cost-max="100000">&lt; $100K</button>
-                                        <button type="button" class="chip" data-cost-min="100000" data-cost-max="500000">$100K–$500K</button>
-                                        <button type="button" class="chip" data-cost-min="500000" data-cost-max="1000000">$500K–$1M</button>
-                                        <button type="button" class="chip" data-cost-min="1000000" data-cost-max="">≥ $1M</button>
-                                    </div>
+                                <div class="preset-chips" data-preset-group="cost">
+                                    <button type="button" class="chip active" data-cost-min="" data-cost-max="" data-i18n="presetAllCost">Todos</button>
+                                    <button type="button" class="chip" data-cost-min="0" data-cost-max="100000">&lt; $100K</button>
+                                    <button type="button" class="chip" data-cost-min="100000" data-cost-max="500000">$100K–$500K</button>
+                                    <button type="button" class="chip" data-cost-min="500000" data-cost-max="1000000">$500K–$1M</button>
+                                    <button type="button" class="chip" data-cost-min="1000000" data-cost-max="">≥ $1M</button>
                                 </div>
                             </div>
                         </div>
+                    </div>
 
-                        <div class="map-summary-bar">
-                            <div class="toolbar-metrics" id="mapMetrics">
-                                <span class="metric-pill" id="mapMetricCount">Proyectos: 0</span>
-                                <span class="metric-pill" id="mapMetricValue">Valor: $0</span>
-                                <span class="metric-pill" id="mapMetricAvgDist">Dist. prom.: —</span>
-                            </div>
+                    <div class="map-summary-bar">
+                        <div class="toolbar-metrics" id="mapMetrics">
+                            <span class="metric-pill" id="mapMetricCount">Proyectos: 0</span>
+                            <span class="metric-pill" id="mapMetricValue">Valor: $0</span>
+                            <span class="metric-pill" id="mapMetricAvgDist">Dist. prom.: —</span>
                         </div>
+                    </div>
 
-                        <div class="map-container">
-                            <div id="projectsMap" role="region" aria-label="Mapa interactivo de proyectos enviados"></div>
-                        </div>
+                    <div class="map-container">
+                        <div id="projectsMap" role="region" aria-label="Mapa interactivo de proyectos enviados"></div>
+                    </div>
 
-                        <div class="map-legend" aria-label="Leyenda del mapa">
-                            <span class="map-legend-item"><span class="map-dot map-dot-origin"></span><span data-i18n="legendOrigin">Palm Coast Masonry</span></span>
-                            <span class="map-legend-item"><span class="map-dot map-dot-tier1"></span>&lt; $100K</span>
-                            <span class="map-legend-item"><span class="map-dot map-dot-tier2"></span>$100K – $500K</span>
-                            <span class="map-legend-item"><span class="map-dot map-dot-tier3"></span>$500K – $1M</span>
-                            <span class="map-legend-item"><span class="map-dot map-dot-tier4"></span>≥ $1M</span>
-                            <span class="map-legend-item"><span class="map-dot map-dot-unknown"></span><span data-i18n="legendNoValue">Sin valor</span></span>
-                        </div>
+                    <div class="map-legend" aria-label="Leyenda del mapa">
+                        <span class="map-legend-item"><span class="map-dot map-dot-origin"></span><span data-i18n="legendOrigin">Palm Coast Masonry</span></span>
+                        <span class="map-legend-item"><span class="map-dot map-dot-tier1"></span>&lt; $100K</span>
+                        <span class="map-legend-item"><span class="map-dot map-dot-tier2"></span>$100K – $500K</span>
+                        <span class="map-legend-item"><span class="map-dot map-dot-tier3"></span>$500K – $1M</span>
+                        <span class="map-legend-item"><span class="map-dot map-dot-tier4"></span>≥ $1M</span>
+                        <span class="map-legend-item"><span class="map-dot map-dot-unknown"></span><span data-i18n="legendNoValue">Sin valor</span></span>
                     </div>
                 </div>
             </section>

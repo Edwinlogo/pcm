@@ -17,7 +17,8 @@ const DATA_STATE = {
     dirtyTabs: {
         pending: true,
         estimated: true,
-        analytics: true
+        analytics: true,
+        map: true
     },
     estimatedFilters: {
         gc: '',
@@ -317,6 +318,7 @@ async function loadData() {
         DATA_STATE.estimatedData = estimatedProjects;
         DATA_STATE.lastIsMobile = isMobile();
         DATA_STATE.dirtyTabs.analytics = true;
+        DATA_STATE.dirtyTabs.map = true;
 
         populateEstimatedFilterOptions();
         applySearchFilter(false);

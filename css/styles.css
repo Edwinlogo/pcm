@@ -1214,7 +1214,7 @@ select:focus-visible {
 }
 
 .map-container {
-    height: 540px;
+    height: clamp(500px, 66vh, 720px);
     background: #12161f;
     border-radius: var(--radius-md);
     overflow: hidden;
