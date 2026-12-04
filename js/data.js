@@ -267,6 +267,7 @@ function applySearchFilter(shouldRender = true) {
 
     DATA_STATE.dirtyTabs.pending = true;
     DATA_STATE.dirtyTabs.estimated = true;
+    DATA_STATE.dirtyTabs.map = true;
 
     updateEstimatedSummary();
 

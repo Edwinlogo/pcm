@@ -3,6 +3,7 @@
 const MAP_STATE = {
     map: null,
     layerControl: null,
+    lastLayerLang: null,
     baseLayers: null,
     clusterGroup: null,
     originLayer: null,
@@ -243,6 +244,11 @@ function getColorForProposalValue(value) {
 function refreshMapLayerControlLabels() {
     if (!MAP_STATE.map || !MAP_STATE.baseLayers) return;
 
+    const currentLang = typeof getCurrentLang === 'function' ? getCurrentLang() : 'es';
+    if (MAP_STATE.layerControl && MAP_STATE.lastLayerLang === currentLang) {
+        return;
+    }
+
     if (MAP_STATE.layerControl) {
         MAP_STATE.map.removeControl(MAP_STATE.layerControl);
     }
@@ -258,6 +264,7 @@ function refreshMapLayerControlLabels() {
         null,
         { position: 'topright' }
     ).addTo(MAP_STATE.map);
+    MAP_STATE.lastLayerLang = currentLang;
 }
 
 /**
@@ -572,15 +579,15 @@ function renderOriginAndRings() {
 
     const originIcon = L.divIcon({
         className: 'pcm-pin-wrapper',
-        html: `<div class="pcm-origin-pin" title="${escapeHtml(t('legendOrigin'))}">${iconSvg('building', 'ui-icon-sm')}</div>`,
-        iconSize: [30, 30],
-        iconAnchor: [15, 15]
+        html: `<div class="pcm-origin-pin" title="${escapeHtml(t('legendOrigin'))}"><img src="img/logo.png" alt="${escapeHtml(t('legendOrigin'))}" class="pcm-origin-logo"></div>`,
+        iconSize: [42, 42],
+        iconAnchor: [21, 21]
     });
 
     L.marker([lat, lng], { icon: originIcon, zIndexOffset: 1000 })
         .bindPopup(
             `<div class="map-popup-header" style="border:none;margin:0;padding:0;">
-                <div class="map-popup-address">${iconSvg('building', 'ui-icon-sm')}<span>${escapeHtml(t('popupOriginTitle'))}</span></div>
+                <div class="map-popup-address"><img src="img/logo.png" alt="" class="map-popup-origin-logo"><span>${escapeHtml(t('popupOriginTitle'))}</span></div>
                 <div class="map-popup-row" style="margin-top:4px;">${escapeHtml(address)}</div>
             </div>`
         )
@@ -640,43 +647,14 @@ function fitMapToVisibleMarkers() {
 }
 
 /**
- * Actualiza las métricas resumidas del mapa
+ * Actualiza el indicador de filtros activos en el botón Filtros del mapa
  */
-function updateMapMetrics({ visibleProjects, totalEstimated, missingLocationCount }) {
-    const countEl = document.getElementById('mapMetricCount');
-    const valueEl = document.getElementById('mapMetricValue');
-    const avgDistEl = document.getElementById('mapMetricAvgDist');
-
-    const shownCount = visibleProjects.length;
-    const totalValue = visibleProjects.reduce(
-        (sum, item) => sum + (item.cost !== null ? item.cost : 0),
-        0
-    );
-    const avgDist = shownCount > 0
-        ? visibleProjects.reduce((sum, item) => sum + item.distance, 0) / shownCount
-        : null;
-
-    if (countEl) {
-        const suffix = missingLocationCount > 0
-            ? t('mapMetricNoAddr', { count: missingLocationCount })
-            : '';
-        countEl.innerHTML = `${iconSvg('mapPin', 'ui-icon-sm')}<span>${escapeHtml(t('mapMetricProjects', { shown: shownCount, total: totalEstimated }) + suffix)}</span>`;
-    }
-
-    if (valueEl) {
-        valueEl.innerHTML = `${iconSvg('dollar', 'ui-icon-sm')}<span>${escapeHtml(t('mapMetricValue', { value: formatCurrency(totalValue) }))}</span>`;
-    }
-
-    if (avgDistEl) {
-        const distText = avgDist !== null ? `${avgDist.toFixed(1)} mi` : '—';
-        avgDistEl.innerHTML = `${iconSvg('compass', 'ui-icon-sm')}<span>${escapeHtml(t('mapMetricAvgDist', { dist: distText }))}</span>`;
-    }
-
+function updateMapFilterBadge() {
     updateFilterCountBadge('mapFilterBadge', 'mapToggleFiltersBtn', countActiveMapFilters());
 }
 
 /**
- * Renderiza el mapa de proyectos apostados aplicando todos los filtros activos
+ * Renderiza el mapa de proyectos enviados aplicando búsqueda global y filtros activos
  */
 function renderMap(options = {}) {
     const { preserveView = false, refreshOptions = true } = options;
@@ -701,6 +679,8 @@ function renderMap(options = {}) {
     renderOriginAndRings();
 
     const estimatedProjects = DATA_STATE.estimatedData || [];
+    const searchInput = document.getElementById('searchInput');
+    const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
     const { gc, dateMin, dateMax, distMin, distMax, costMin, costMax } = MAP_STATE.filters;
     const minDate = parseDateBoundary(dateMin, false);
     const maxDate = parseDateBoundary(dateMax, true);
@@ -709,16 +689,18 @@ function renderMap(options = {}) {
 
     const missingGeocodes = new Map();
     const visibleProjects = [];
-    let missingLocationCount = 0;
 
     estimatedProjects.forEach(project => {
+        if (searchTerm && !(SEARCH_INDEX.get(project) || '').includes(searchTerm)) {
+            return;
+        }
+
         const rawLocation = project['Location'] || project['City'] || project['Address'] || '';
         const cleanLocation = typeof rawLocation === 'string'
             ? rawLocation.replace(/\s+/g, ' ').trim()
             : '';
 
         if (!cleanLocation) {
-            missingLocationCount += 1;
             return;
         }
 
@@ -820,12 +802,7 @@ function renderMap(options = {}) {
     });
 
     MAP_STATE.lastVisibleCoords = visibleCoords;
-
-    updateMapMetrics({
-        visibleProjects,
-        totalEstimated: estimatedProjects.length,
-        missingLocationCount
-    });
+    updateMapFilterBadge();
 
     if (!preserveView || !MAP_STATE.hasFittedInitialBounds) {
         fitMapToVisibleMarkers();
@@ -968,6 +945,15 @@ function initMapControls() {
     if (!gcSelect) return;
 
     MAP_STATE.controlsBound = true;
+
+    // Filtro por defecto: últimos 30 días (último mes)
+    const defaultDateRange = computeDatePresetRange('30d');
+    MAP_STATE.filters.dateMin = defaultDateRange.min;
+    MAP_STATE.filters.dateMax = defaultDateRange.max;
+    if (dateMinEl) dateMinEl.value = defaultDateRange.min;
+    if (dateMaxEl) dateMaxEl.value = defaultDateRange.max;
+    syncDatePresetChips('date', defaultDateRange.min, defaultDateRange.max, '30d');
+    updateMapFilterBadge();
 
     const handleNativeFsChange = () => {
         const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
