@@ -27,7 +27,7 @@ const TRANSLATIONS = {
         searchPlaceholder: 'Buscar proyecto, GC o ubicación...',
         searchAria: 'Buscar proyecto',
         tabPending: 'En Estimación',
-        tabEstimated: 'Estimados y Apostados',
+        tabEstimated: 'Estimados & Enviados',
         tabAnalytics: 'Estadísticas',
         loading: 'Cargando datos...',
         loadMore: 'Cargar más proyectos',
@@ -37,20 +37,20 @@ const TRANSLATIONS = {
 
         // Stats & Charts
         statPending: 'Pendientes',
-        statSubmitted: 'Apostados',
+        statSubmitted: 'Enviados',
         statTotal: 'Total',
         chartTopGC: 'Top 10 - General Contractors',
-        chartTimeline: 'Proyectos apostados por mes',
+        chartTimeline: 'Proyectos enviados por mes',
         chartGCTimeline: 'Proyectos por GC al mes (Top 5)',
         chartDatasetProjects: 'Proyectos',
-        chartDatasetCompleted: 'Proyectos Apostados',
+        chartDatasetCompleted: 'Proyectos Enviados',
         months: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
 
         // Project Cards
         badgePending: 'Pendiente',
-        badgeSubmitted: 'Apostado',
+        badgeSubmitted: 'Enviado',
         footerPending: 'Por estimar',
-        footerSubmitted: 'Estimado y apostado',
+        footerSubmitted: 'Estimado & Enviado',
         emptyPending: 'No hay proyectos en estimación',
         emptyEstimated: 'No se encontraron proyectos con los filtros seleccionados',
         untitled: 'Sin título',
@@ -94,12 +94,8 @@ const TRANSLATIONS = {
         sortCostAsc: 'Menor valor',
         sortNameAsc: 'Nombre (A–Z)',
 
-        // Estimated section toolbar
-        estShown: 'Mostrando {shown} de {total}',
-        estTotalValue: 'Valor: {value}',
-
         // Map section
-        mapTitle: 'Mapa de Proyectos Apostados',
+        mapTitle: 'Mapa de Proyectos Enviados',
         mapFitBounds: 'Ajustar vista',
         mapFullscreen: 'Pantalla completa',
         mapExitFullscreen: 'Salir de pantalla completa',
@@ -203,10 +199,6 @@ const TRANSLATIONS = {
         sortCostDesc: 'Highest value',
         sortCostAsc: 'Lowest value',
         sortNameAsc: 'Name (A–Z)',
-
-        // Estimated section toolbar
-        estShown: 'Showing {shown} of {total}',
-        estTotalValue: 'Value: {value}',
 
         // Map section
         mapTitle: 'Submitted Projects Map',

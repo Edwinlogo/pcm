@@ -189,26 +189,9 @@ function populateEstimatedFilterOptions() {
 }
 
 /**
- * Actualiza los contadores y badge de filtros de Estimados y Apostados
+ * Actualiza el badge de filtros activos de Estimados & Enviados
  */
 function updateEstimatedSummary() {
-    const countEl = document.getElementById('estMetricCount');
-    const valueEl = document.getElementById('estMetricValue');
-
-    const shown = DATA_STATE.filteredEstimatedData.length;
-    const total = DATA_STATE.estimatedData.length;
-    const totalValue = DATA_STATE.filteredEstimatedData.reduce((sum, project) => {
-        const cost = parseProposalCost(getProjectCostRaw(project));
-        return sum + (cost !== null ? cost : 0);
-    }, 0);
-
-    if (countEl) {
-        countEl.innerHTML = `${iconSvg('list', 'ui-icon-sm')}<span>${escapeHtml(t('estShown', { shown, total }))}</span>`;
-    }
-    if (valueEl) {
-        valueEl.innerHTML = `${iconSvg('dollar', 'ui-icon-sm')}<span>${escapeHtml(t('estTotalValue', { value: formatCurrency(totalValue) }))}</span>`;
-    }
-
     updateFilterCountBadge('estFilterBadge', 'estToggleFiltersBtn', countActiveEstimatedFilters());
 }
 

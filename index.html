@@ -237,7 +237,7 @@
             </button>
             <button type="button" id="tab-estimated" class="tab" data-tab="estimated" role="tab" aria-selected="false" aria-controls="estimated">
                 <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                <span data-i18n="tabEstimated">Estimados y Apostados</span>
+                <span data-i18n="tabEstimated">Estimados &amp; Enviados</span>
             </button>
             <button type="button" id="tab-analytics" class="tab" data-tab="analytics" role="tab" aria-selected="false" aria-controls="analytics">
                 <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
@@ -265,10 +265,6 @@
                             <span data-i18n="filtersBtn">Filtros</span>
                             <span class="filter-count-badge" id="estFilterBadge" hidden>0</span>
                         </button>
-                        <div class="toolbar-metrics">
-                            <span class="metric-pill" id="estMetricCount">Mostrando 0 de 0</span>
-                            <span class="metric-pill" id="estMetricValue">Valor: $0</span>
-                        </div>
                     </div>
 
                     <div class="toolbar-right">
@@ -361,7 +357,7 @@
                         <canvas id="topContractorsChart"></canvas>
                     </div>
                     <div class="chart-container">
-                        <h2 class="chart-title" data-i18n="chartTimeline">Proyectos apostados por mes</h2>
+                        <h2 class="chart-title" data-i18n="chartTimeline">Proyectos enviados por mes</h2>
                         <canvas id="timelineChart"></canvas>
                     </div>
                     <div class="chart-container full-width">
@@ -373,7 +369,7 @@
                             <div class="map-title-wrap">
                                 <h2 class="chart-title">
                                     <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
-                                    <span data-i18n="mapTitle">Mapa de Proyectos Apostados</span>
+                                    <span data-i18n="mapTitle">Mapa de Proyectos Enviados</span>
                                 </h2>
                                 <div class="map-geocode-status" id="mapGeocodeStatus" aria-live="polite"></div>
                             </div>
@@ -470,7 +466,7 @@
                         </div>
 
                         <div class="map-container">
-                            <div id="projectsMap" role="region" aria-label="Mapa interactivo de proyectos apostados"></div>
+                            <div id="projectsMap" role="region" aria-label="Mapa interactivo de proyectos enviados"></div>
                         </div>
 
                         <div class="map-legend" aria-label="Leyenda del mapa">
