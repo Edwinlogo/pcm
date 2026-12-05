@@ -15,6 +15,7 @@ const MAP_STATE = {
     geocodeCache: new Map(),
     pendingGeocodeKeys: new Set(),
     isGeocoding: false,
+    popupProjects: [],
     origin: {
         name: CONFIG.MAP_CONFIG.companyOrigin.name,
         address: CONFIG.MAP_CONFIG.companyOrigin.address,
@@ -330,28 +331,6 @@ function ensureLeafletMap() {
     MAP_STATE.baseLayers = { hybrid, osm, dark, satellite };
     MAP_STATE.map = map;
     refreshMapLayerControlLabels();
-
-    // Control nativo de Leaflet para maximizar el mapa bajo los botones de zoom (+/-)
-    const FullscreenControl = L.Control.extend({
-        options: { position: 'topleft' },
-        onAdd() {
-            const container = L.DomUtil.create('div', 'leaflet-bar leaflet-control pcm-fullscreen-control');
-            const btn = L.DomUtil.create('a', 'pcm-fullscreen-btn', container);
-            btn.href = '#';
-            btn.setAttribute('role', 'button');
-            btn.id = 'mapFullscreenBtn';
-
-            L.DomEvent.disableClickPropagation(container);
-            L.DomEvent.disableScrollPropagation(container);
-            L.DomEvent.on(btn, 'click', event => {
-                L.DomEvent.preventDefault(event);
-                toggleMapFullscreen();
-            });
-
-            return container;
-        }
-    });
-    map.addControl(new FullscreenControl());
     updateFullscreenButtonUI();
 
     const clusterGroup = typeof L.markerClusterGroup === 'function'
@@ -478,8 +457,10 @@ function buildMarkerPopupHtml(group) {
         ? t('popupProjectSingle')
         : t('popupProjectPlural');
 
+    MAP_STATE.popupProjects = group.projects.map(item => item.project);
+
     const itemsHtml = group.projects
-        .map(item => {
+        .map((item, idx) => {
             const name = item.project['Project Name'] || Object.values(item.project)[0] || t('untitled');
             const gc = (item.project['General Contractor'] || '').trim() || t('unassigned');
             const submissionDate = getSubmissionDate(item.project) || '—';
@@ -498,7 +479,7 @@ function buildMarkerPopupHtml(group) {
             });
 
             return `
-                <div class="map-popup-item">
+                <div class="map-popup-item map-popup-item-clickable" data-map-popup-index="${idx}" role="button" tabindex="0">
                     <div class="map-popup-project">${escapeHtml(name)}</div>
                     <div class="map-popup-row"><strong>${escapeHtml(t('popupGC'))}:</strong> ${escapeHtml(gc)}</div>
                     <div class="map-popup-row"><strong>${escapeHtml(t('popupProposal'))}:</strong> ${costDisplay}</div>
@@ -882,6 +863,7 @@ function initMapControls() {
     if (MAP_STATE.controlsBound) return;
 
     const toggleBtn = document.getElementById('mapToggleFiltersBtn');
+    const fullscreenBtn = document.getElementById('mapFullscreenBtn');
     const searchEl = document.getElementById('mapSearchInput');
     const dateMinEl = document.getElementById('mapDateMin');
     const dateMaxEl = document.getElementById('mapDateMax');
@@ -895,6 +877,26 @@ function initMapControls() {
     if (!toggleBtn) return;
 
     MAP_STATE.controlsBound = true;
+
+    if (fullscreenBtn) {
+        fullscreenBtn.addEventListener('click', toggleMapFullscreen);
+        updateFullscreenButtonUI();
+    }
+
+    // Delegación para abrir el detalle completo al seleccionar un proyecto dentro del popup del mapa
+    const projectsMapEl = document.getElementById('projectsMap');
+    if (projectsMapEl) {
+        projectsMapEl.addEventListener('click', event => {
+            if (event.target.closest('a')) return;
+            const itemEl = event.target.closest('[data-map-popup-index]');
+            if (!itemEl) return;
+            const idx = parseInt(itemEl.getAttribute('data-map-popup-index'), 10);
+            const project = MAP_STATE.popupProjects[idx];
+            if (project && typeof openProjectModal === 'function') {
+                openProjectModal(project, false);
+            }
+        });
+    }
 
     // Filtro por defecto: últimos 30 días (último mes)
     const defaultDateRange = computeDatePresetRange('30d');

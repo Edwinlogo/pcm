@@ -388,22 +388,35 @@
                                 <span class="chart-subtitle" id="subMap"></span>
                                 <span class="map-geocode-status" id="mapGeocodeStatus" aria-live="polite"></span>
                             </div>
-                            <div class="chart-config-wrap">
+                            <div class="map-header-actions">
                                 <button
                                     type="button"
-                                    id="mapToggleFiltersBtn"
+                                    id="mapFullscreenBtn"
                                     class="chart-config-btn"
-                                    data-chart-config-toggle="mapFiltersPanel"
-                                    title="Configurar gráfica"
-                                    data-i18n-title="chartConfigTitle"
-                                    aria-label="Configurar gráfica"
-                                    data-i18n-aria="chartConfigTitle"
-                                    aria-expanded="false"
-                                    aria-controls="mapFiltersPanel"
+                                    title="Pantalla completa"
+                                    data-i18n-title="mapFullscreen"
+                                    aria-label="Pantalla completa"
+                                    data-i18n-aria="mapFullscreen"
+                                    aria-pressed="false"
                                 >
-                                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-                                    <span class="chart-cfg-dot" id="mapFilterBadge" hidden>0</span>
+                                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
                                 </button>
+                                <div class="chart-config-wrap">
+                                    <button
+                                        type="button"
+                                        id="mapToggleFiltersBtn"
+                                        class="chart-config-btn"
+                                        data-chart-config-toggle="mapFiltersPanel"
+                                        title="Configurar gráfica"
+                                        data-i18n-title="chartConfigTitle"
+                                        aria-label="Configurar gráfica"
+                                        data-i18n-aria="chartConfigTitle"
+                                        aria-expanded="false"
+                                        aria-controls="mapFiltersPanel"
+                                    >
+                                        <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                                        <span class="chart-cfg-dot" id="mapFilterBadge" hidden>0</span>
+                                    </button>
 
                                 <div class="chart-config-popover map-config-popover" id="mapFiltersPanel" hidden>
                                     <div class="chart-cfg-field">
@@ -479,6 +492,7 @@
                                             <span data-i18n="clearFilters">Limpiar</span>
                                         </button>
                                     </div>
+                                </div>
                                 </div>
                             </div>
                         </div>
@@ -759,6 +773,10 @@
 
             <div class="loading" id="loading" role="status" aria-live="polite" data-i18n="loading">Cargando datos...</div>
         </main>
+    </div>
+
+    <div class="project-modal-backdrop" id="projectDetailModal" role="dialog" aria-modal="true" hidden>
+        <div class="project-modal-card card" id="projectDetailCard"></div>
     </div>
 
     <div class="notification-container" id="notificationContainer" aria-live="polite" aria-atomic="true"></div>

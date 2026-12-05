@@ -1511,7 +1511,17 @@ select:focus-visible {
     gap: 5px;
 }
 
+.map-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
 .cal-event-item {
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1521,6 +1531,80 @@ select:focus-visible {
     background: var(--surface-pill);
     border: 1px solid var(--border-subtle);
     font-size: 0.76rem;
+    cursor: pointer;
+    transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.cal-event-item:hover {
+    background: var(--surface-hover);
+    border-color: var(--color-olive);
+}
+
+.map-popup-item-clickable {
+    cursor: pointer;
+    transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.map-popup-item-clickable:hover {
+    border-color: var(--color-olive);
+    background: var(--surface-hover);
+}
+
+/* Modal de detalle completo de proyecto (desde Almanaque y Mapa) */
+body.project-modal-open {
+    overflow: hidden;
+}
+
+.project-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    background: rgba(8, 13, 20, 0.72);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    animation: fadeIn 0.18s ease;
+}
+
+.project-modal-backdrop[hidden] {
+    display: none;
+}
+
+.project-modal-card {
+    width: 100%;
+    max-width: 560px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--surface-elevated);
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55);
+}
+
+.project-modal-header-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.project-modal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.project-modal-close:hover {
+    background: var(--surface-hover);
+    color: var(--text-primary);
 }
 
 .cal-event-left {

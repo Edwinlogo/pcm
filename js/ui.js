@@ -190,6 +190,99 @@ function toggleCollapsibleCard(card) {
     card.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
 }
 
+let projectModalBound = false;
+
+/**
+ * Abre el modal con toda la información de un proyecto (idéntico a la tarjeta completa)
+ */
+function openProjectModal(project, isPending = false) {
+    const backdrop = document.getElementById('projectDetailModal');
+    const cardEl = document.getElementById('projectDetailCard');
+    if (!backdrop || !cardEl || !project) return;
+
+    // Si el mapa está en pantalla completa nativa, salir de fullscreen nativo para que el modal sea visible
+    const nativeFs = document.fullscreenElement || document.webkitFullscreenElement;
+    if (nativeFs && typeof setMapFullscreenState === 'function') {
+        const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+        if (typeof exitFs === 'function') {
+            try { exitFs.call(document); } catch (_) {}
+        }
+        setMapFullscreenState(false);
+    }
+
+    if (!projectModalBound) {
+        projectModalBound = true;
+        backdrop.addEventListener('click', event => {
+            if (event.target === backdrop || event.target.closest('#projectModalCloseBtn')) {
+                closeProjectModal();
+            }
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !backdrop.hidden) {
+                closeProjectModal();
+            }
+        });
+    }
+
+    const entries = Object.entries(project);
+    const title = entries.length > 0 && entries[0][1] ? entries[0][1] : t('untitled');
+
+    const contentParts = [];
+    for (let i = 1; i < entries.length; i++) {
+        const [key, value] = entries[i];
+        if (value && !LINK_COLUMN_SET.has(key)) {
+            contentParts.push(
+                `<div class="card-info">
+                    <span class="card-field-label">${escapeHtml(key)}</span>
+                    <span class="card-field-value">${escapeHtml(value)}</span>
+                </div>`
+            );
+        }
+    }
+
+    const badgeText = isPending ? t('badgePending') : t('badgeSubmitted');
+    const submissionDate = getSubmissionDate(project);
+    const footerDate = submissionDate
+        ? `<span>${iconSvg('calendar', 'ui-icon-sm')}${escapeHtml(submissionDate)}</span>`
+        : '';
+    const footerIcon = isPending ? iconSvg('clock', 'ui-icon-sm') : iconSvg('checkCircle', 'ui-icon-sm');
+    const footerStatus = isPending ? t('footerPending') : t('footerSubmitted');
+    const columnsToShow = isPending ? ['Plans'] : CONFIG.LINK_COLUMNS;
+
+    cardEl.innerHTML = `
+        <div class="card-header">
+            <div class="card-title">${escapeHtml(title)}</div>
+            <div class="project-modal-header-right">
+                <span class="card-badge">${escapeHtml(badgeText)}</span>
+                <button type="button" class="project-modal-close" id="projectModalCloseBtn" aria-label="Close">
+                    ${iconSvg('close', 'ui-icon-sm')}
+                </button>
+            </div>
+        </div>
+        <div class="card-fields">
+            ${contentParts.join('')}
+        </div>
+        ${createDocumentLinks(project, columnsToShow)}
+        <div class="card-footer">
+            <span>${footerIcon}${escapeHtml(footerStatus)}</span>
+            ${footerDate}
+        </div>
+    `;
+
+    backdrop.hidden = false;
+    document.body.classList.add('project-modal-open');
+}
+
+/**
+ * Cierra el modal de detalle de proyecto
+ */
+function closeProjectModal() {
+    const backdrop = document.getElementById('projectDetailModal');
+    if (!backdrop) return;
+    backdrop.hidden = true;
+    document.body.classList.remove('project-modal-open');
+}
+
 /**
  * Lee los controles de filtro de Estimados y Apostados y aplica el filtrado
  */

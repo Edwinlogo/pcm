@@ -53,9 +53,10 @@ const CONFIG = {
         unknownColor: '#94a3b8'
     },
 
-    // Videos de YouTube en bucle para el fondo (reproducción completa secuencial)
+    // Videos de YouTube en bucle para el fondo (start y end en segundos)
+    // Quitar el último minuto (end = duración - 60) evita las tarjetas flotantes de fin de video de YouTube.
     BACKGROUND_VIDEOS: [
-        'Rsx3EFXjVd0', // Caught on Drone: Mason Grout Cement Walls (CMU blocks + pouring grout)
-        'cxdROnPhIUM'  // Pouring 25,000 sq ft of concrete (4K drone footage)
+        { id: 'Rsx3EFXjVd0', start: 5, end: 106 }, // Duración total 166s (2:46) -> corta el último minuto
+        { id: 'cxdROnPhIUM', start: 5, end: 148 }  // Duración total 208s (3:28) -> corta el último minuto
     ]
 };

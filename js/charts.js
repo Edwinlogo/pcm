@@ -8,6 +8,7 @@ const CHART_CONFIG_STATE = {
     calendarYear: new Date().getFullYear(),
     calendarMonth: new Date().getMonth(),
     calendarSelectedIso: null,
+    calendarCurrentDayEvents: [],
     topContractors: { range: 'all', metric: 'count', limit: 10 },
     timeline: { range: 'all', metric: 'count', type: 'line' },
     gcTimeline: { range: 'all', top: 5, layout: 'stacked' },
@@ -200,24 +201,26 @@ function renderCalendarDayDetails(iso, eventsByIso) {
     if (!container) return;
 
     const events = (iso && eventsByIso.get(iso)) || [];
+    CHART_CONFIG_STATE.calendarCurrentDayEvents = events;
+
     if (events.length === 0) {
         container.innerHTML = `<div class="cal-empty-day">${escapeHtml(t('calendarNoEvents'))}</div>`;
         return;
     }
 
     container.innerHTML = events
-        .map(ev => {
+        .map((ev, index) => {
             const badgeClass = ev.type === 'due' ? 'is-due' : 'is-sub';
             const badgeLabel = ev.type === 'due' ? t('calendarDueLabel') : t('calendarSubmittedLabel');
             const dotClass = ev.type === 'due' ? 'cal-dot-due' : 'cal-dot-sub';
             return `
-                <div class="cal-event-item" title="${escapeHtml(`${ev.name} — ${ev.gc}`)}">
-                    <div class="cal-event-left">
+                <button type="button" class="cal-event-item" data-cal-event-index="${index}" title="${escapeHtml(`${ev.name} — ${ev.gc}`)}">
+                    <span class="cal-event-left">
                         <span class="cal-dot ${dotClass}"></span>
                         <span class="cal-event-name">${escapeHtml(ev.name)}</span>
-                    </div>
+                    </span>
                     <span class="cal-event-badge ${badgeClass}">${escapeHtml(badgeLabel)}</span>
-                </div>
+                </button>
             `;
         })
         .join('');
@@ -351,6 +354,19 @@ function initCalendarControls() {
         CHART_CONFIG_STATE.calendarSelectedIso = cell.getAttribute('data-cal-iso');
         renderCalendar();
     });
+
+    const eventsContainer = document.getElementById('calendarDayEvents');
+    if (eventsContainer) {
+        eventsContainer.addEventListener('click', event => {
+            const btn = event.target.closest('[data-cal-event-index]');
+            if (!btn) return;
+            const idx = parseInt(btn.getAttribute('data-cal-event-index'), 10);
+            const ev = CHART_CONFIG_STATE.calendarCurrentDayEvents[idx];
+            if (ev && typeof openProjectModal === 'function') {
+                openProjectModal(ev.project, ev.type === 'due');
+            }
+        });
+    }
 }
 
 /**
