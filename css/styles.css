@@ -902,6 +902,10 @@ select:focus-visible {
     border-color: rgba(103, 119, 55, 0.55);
 }
 
+.card-collapsible.is-expanded .card-summary-meta {
+    display: none;
+}
+
 .card-summary {
     display: flex;
     align-items: center;
