@@ -17,8 +17,7 @@ const DATA_STATE = {
     dirtyTabs: {
         pending: true,
         estimated: true,
-        analytics: true,
-        map: true
+        analytics: true
     },
     estimatedFilters: {
         gc: '',
@@ -267,7 +266,6 @@ function applySearchFilter(shouldRender = true) {
 
     DATA_STATE.dirtyTabs.pending = true;
     DATA_STATE.dirtyTabs.estimated = true;
-    DATA_STATE.dirtyTabs.map = true;
 
     updateEstimatedSummary();
 
@@ -319,11 +317,9 @@ async function loadData() {
         DATA_STATE.estimatedData = estimatedProjects;
         DATA_STATE.lastIsMobile = isMobile();
         DATA_STATE.dirtyTabs.analytics = true;
-        DATA_STATE.dirtyTabs.map = true;
 
         populateEstimatedFilterOptions();
         applySearchFilter(false);
-        updateHeaderStats();
         renderActiveTab();
     } catch (error) {
         console.error('Error al cargar datos:', error);
@@ -375,64 +371,4 @@ function formatCompactCurrency(amount) {
         return `${sign}$${Math.round(abs / 1000)}K`;
     }
     return `${sign}$${Math.round(abs)}`;
-}
-
-/**
- * Actualiza las tarjetas KPI del panel de estadísticas
- */
-function updateHeaderStats() {
-    const statsContainer = document.getElementById('analyticsStats');
-    if (!statsContainer) return;
-
-    const pendingCount = DATA_STATE.pendingData.length;
-    const estimatedCount = DATA_STATE.estimatedData.length;
-
-    let totalValue = 0;
-    let validCostCount = 0;
-    let totalTurnaroundDays = 0;
-    let validTurnaroundCount = 0;
-
-    DATA_STATE.estimatedData.forEach(project => {
-        const cost = parseProposalCost(getProjectCostRaw(project));
-        if (cost !== null && cost > 0) {
-            totalValue += cost;
-            validCostCount += 1;
-        }
-
-        const receiptDate = parseDate(project['Receipt'] || '');
-        const subDate = parseDate(getSubmissionDate(project));
-        if (receiptDate && subDate) {
-            const diffDays = (subDate.getTime() - receiptDate.getTime()) / 86400000;
-            if (diffDays >= 0 && diffDays <= 365) {
-                totalTurnaroundDays += diffDays;
-                validTurnaroundCount += 1;
-            }
-        }
-    });
-
-    const avgBid = validCostCount > 0 ? totalValue / validCostCount : null;
-    const avgDays = validTurnaroundCount > 0 ? (totalTurnaroundDays / validTurnaroundCount).toFixed(1) : null;
-
-    statsContainer.innerHTML = `
-        <div class="kpi-card">
-            <span class="kpi-label">${iconSvg('clock', 'ui-icon-sm')}<span>${escapeHtml(t('statPending'))}</span></span>
-            <span class="kpi-value">${pendingCount}</span>
-        </div>
-        <div class="kpi-card">
-            <span class="kpi-label">${iconSvg('checkCircle', 'ui-icon-sm')}<span>${escapeHtml(t('statSubmitted'))}</span></span>
-            <span class="kpi-value">${estimatedCount}</span>
-        </div>
-        <div class="kpi-card kpi-card-accent">
-            <span class="kpi-label">${iconSvg('dollar', 'ui-icon-sm')}<span>${escapeHtml(t('statTotalValue'))}</span></span>
-            <span class="kpi-value" title="${escapeHtml(formatCurrency(totalValue))}">${escapeHtml(formatCompactCurrency(totalValue))}</span>
-        </div>
-        <div class="kpi-card">
-            <span class="kpi-label">${iconSvg('barChart', 'ui-icon-sm')}<span>${escapeHtml(t('statAvgBid'))}</span></span>
-            <span class="kpi-value" title="${avgBid !== null ? escapeHtml(formatCurrency(avgBid)) : '—'}">${avgBid !== null ? escapeHtml(formatCompactCurrency(avgBid)) : '—'}</span>
-        </div>
-        <div class="kpi-card">
-            <span class="kpi-label">${iconSvg('calendar', 'ui-icon-sm')}<span>${escapeHtml(t('statAvgTurnaround'))}</span></span>
-            <span class="kpi-value">${avgDays !== null ? escapeHtml(t('statDaysUnit', { days: avgDays })) : '—'}</span>
-        </div>
-    `;
 }

@@ -81,11 +81,6 @@ function renderActiveTab() {
     } else if (DATA_STATE.activeTab === 'analytics') {
         renderCharts();
         DATA_STATE.dirtyTabs.analytics = false;
-    } else if (DATA_STATE.activeTab === 'map') {
-        if (typeof renderMap === 'function') {
-            renderMap({ preserveView: false, refreshOptions: true });
-        }
-        DATA_STATE.dirtyTabs.map = false;
     }
 }
 
@@ -394,13 +389,6 @@ function switchTab(tabName) {
         if (DATA_STATE.dirtyTabs.analytics) {
             renderCharts();
             DATA_STATE.dirtyTabs.analytics = false;
-        }
-    } else if (tabName === 'map') {
-        if (DATA_STATE.dirtyTabs.map) {
-            if (typeof renderMap === 'function') {
-                renderMap({ preserveView: false, refreshOptions: true });
-            }
-            DATA_STATE.dirtyTabs.map = false;
         } else if (typeof invalidateProjectMap === 'function') {
             invalidateProjectMap();
         }
@@ -430,7 +418,7 @@ function handleViewportResize() {
         }
     }
 
-    if (DATA_STATE.activeTab === 'map' && typeof invalidateProjectMap === 'function') {
+    if (DATA_STATE.activeTab === 'analytics' && typeof invalidateProjectMap === 'function') {
         invalidateProjectMap();
     }
 }

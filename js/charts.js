@@ -4,6 +4,10 @@ const CHART_INSTANCES = {};
 
 const CHART_CONFIG_STATE = {
     controlsBound: false,
+    calendarBound: false,
+    calendarYear: new Date().getFullYear(),
+    calendarMonth: new Date().getMonth(),
+    calendarSelectedIso: null,
     topContractors: { range: 'all', metric: 'count', limit: 10 },
     timeline: { range: 'all', metric: 'count', type: 'line' },
     gcTimeline: { range: 'all', top: 5, layout: 'stacked' },
@@ -127,16 +131,226 @@ function setChartSubtitle(elementId, text) {
 }
 
 /**
- * Renderiza los 6 gráficos homogeneizados de la pestaña Estadísticas
+ * Renderiza el almanaque, el mapa y los 6 gráficos homogeneizados de Estadísticas
  */
 function renderCharts() {
     initChartConfigControls();
+    initCalendarControls();
+    renderCalendar();
+    if (typeof renderMap === 'function') {
+        renderMap({ preserveView: false, refreshOptions: true });
+    }
     renderTopContractorsChart();
     renderTimelineChart();
     renderContractorTimelineChart();
     renderValueDistributionChart();
     renderDistanceDistributionChart();
     renderTurnaroundChart();
+}
+
+/**
+ * Construye el mapa de eventos del almanaque:
+ * - Futuro/hoy: Bid due date de proyectos en Estimación (pendingData)
+ * - Pasado/hoy: Submission date de proyectos Estimados & Enviados (estimatedData)
+ */
+function buildCalendarEventsMap() {
+    const eventsByIso = new Map();
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+
+    const addEvent = (date, type, project) => {
+        const iso = formatIsoDate(date);
+        if (!iso) return;
+        let list = eventsByIso.get(iso);
+        if (!list) {
+            list = [];
+            eventsByIso.set(iso, list);
+        }
+        const name = project['Project Name'] || Object.values(project)[0] || t('untitled');
+        const gc = (project['General Contractor'] || '').trim() || t('unassigned');
+        list.push({ type, name, gc, project });
+    };
+
+    // Próximos Bid due date de proyectos en Estimación
+    (DATA_STATE.pendingData || []).forEach(project => {
+        const rawDue = project['Bid due date'] || project['Bid Due Date'] || '';
+        const dueDate = parseDate(rawDue);
+        if (dueDate && dueDate >= todayStart) {
+            addEvent(dueDate, 'due', project);
+        }
+    });
+
+    // Fechas de envío pasadas (y de hoy) de proyectos Estimados & Enviados
+    (DATA_STATE.estimatedData || []).forEach(project => {
+        const subDate = parseDate(getSubmissionDate(project));
+        if (subDate && subDate <= todayEnd) {
+            addEvent(subDate, 'sub', project);
+        }
+    });
+
+    return eventsByIso;
+}
+
+/**
+ * Renderiza el detalle de proyectos para el día seleccionado en el almanaque
+ */
+function renderCalendarDayDetails(iso, eventsByIso) {
+    const container = document.getElementById('calendarDayEvents');
+    if (!container) return;
+
+    const events = (iso && eventsByIso.get(iso)) || [];
+    if (events.length === 0) {
+        container.innerHTML = `<div class="cal-empty-day">${escapeHtml(t('calendarNoEvents'))}</div>`;
+        return;
+    }
+
+    container.innerHTML = events
+        .map(ev => {
+            const badgeClass = ev.type === 'due' ? 'is-due' : 'is-sub';
+            const badgeLabel = ev.type === 'due' ? t('calendarDueLabel') : t('calendarSubmittedLabel');
+            const dotClass = ev.type === 'due' ? 'cal-dot-due' : 'cal-dot-sub';
+            return `
+                <div class="cal-event-item" title="${escapeHtml(`${ev.name} — ${ev.gc}`)}">
+                    <div class="cal-event-left">
+                        <span class="cal-dot ${dotClass}"></span>
+                        <span class="cal-event-name">${escapeHtml(ev.name)}</span>
+                    </div>
+                    <span class="cal-event-badge ${badgeClass}">${escapeHtml(badgeLabel)}</span>
+                </div>
+            `;
+        })
+        .join('');
+}
+
+/**
+ * Renderiza el almanaque del mes activo (por defecto el mes en curso)
+ */
+function renderCalendar() {
+    const monthLabelEl = document.getElementById('calendarMonthLabel');
+    const weekdaysEl = document.getElementById('calendarWeekdays');
+    const gridEl = document.getElementById('calendarGrid');
+    if (!weekdaysEl || !gridEl) return;
+
+    const year = CHART_CONFIG_STATE.calendarYear;
+    const month = CHART_CONFIG_STATE.calendarMonth;
+    const now = new Date();
+    const todayIso = formatIsoDate(now);
+    const monthsFull = t('monthsFull');
+    const weekdays = t('weekdaysShort');
+
+    if (monthLabelEl) {
+        const monthName = (Array.isArray(monthsFull) && monthsFull[month]) || getMonthName(month);
+        monthLabelEl.textContent = `${monthName} ${year}`;
+    }
+
+    weekdaysEl.innerHTML = (Array.isArray(weekdays) ? weekdays : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'])
+        .map(d => `<span class="cal-weekday">${escapeHtml(d)}</span>`)
+        .join('');
+
+    const eventsByIso = buildCalendarEventsMap();
+    const firstDayOfWeek = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    // Seleccionar hoy si corresponde al mes visible, o el primer día con eventos del mes
+    const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+    if (!CHART_CONFIG_STATE.calendarSelectedIso || !CHART_CONFIG_STATE.calendarSelectedIso.startsWith(monthPrefix)) {
+        if (todayIso.startsWith(monthPrefix)) {
+            CHART_CONFIG_STATE.calendarSelectedIso = todayIso;
+        } else {
+            const firstWithEvent = Array.from(eventsByIso.keys())
+                .filter(k => k.startsWith(monthPrefix))
+                .sort()[0];
+            CHART_CONFIG_STATE.calendarSelectedIso = firstWithEvent || `${monthPrefix}01`;
+        }
+    }
+
+    const cells = [];
+    for (let i = 0; i < firstDayOfWeek; i++) {
+        cells.push('<span class="cal-cell is-empty" aria-hidden="true"></span>');
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayEvents = eventsByIso.get(iso) || [];
+        const hasDue = dayEvents.some(e => e.type === 'due');
+        const hasSub = dayEvents.some(e => e.type === 'sub');
+        const isToday = iso === todayIso;
+        const isSelected = iso === CHART_CONFIG_STATE.calendarSelectedIso;
+
+        const classes = ['cal-cell'];
+        if (isToday) classes.push('is-today');
+        if (isSelected) classes.push('is-selected');
+
+        const dots = [];
+        if (hasDue) dots.push('<span class="cal-dot cal-dot-due"></span>');
+        if (hasSub) dots.push('<span class="cal-dot cal-dot-sub"></span>');
+
+        cells.push(
+            `<button type="button" class="${classes.join(' ')}" data-cal-iso="${iso}" aria-pressed="${isSelected ? 'true' : 'false'}">
+                <span>${day}</span>
+                <span class="cal-cell-dots">${dots.join('')}</span>
+            </button>`
+        );
+    }
+
+    gridEl.innerHTML = cells.join('');
+    renderCalendarDayDetails(CHART_CONFIG_STATE.calendarSelectedIso, eventsByIso);
+}
+
+/**
+ * Conecta los controles de navegación y selección de días del almanaque
+ */
+function initCalendarControls() {
+    if (CHART_CONFIG_STATE.calendarBound) return;
+    const gridEl = document.getElementById('calendarGrid');
+    const prevBtn = document.getElementById('calPrevBtn');
+    const nextBtn = document.getElementById('calNextBtn');
+    const todayBtn = document.getElementById('calTodayBtn');
+    if (!gridEl) return;
+
+    CHART_CONFIG_STATE.calendarBound = true;
+
+    if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+            CHART_CONFIG_STATE.calendarMonth -= 1;
+            if (CHART_CONFIG_STATE.calendarMonth < 0) {
+                CHART_CONFIG_STATE.calendarMonth = 11;
+                CHART_CONFIG_STATE.calendarYear -= 1;
+            }
+            CHART_CONFIG_STATE.calendarSelectedIso = null;
+            renderCalendar();
+        });
+    }
+
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+            CHART_CONFIG_STATE.calendarMonth += 1;
+            if (CHART_CONFIG_STATE.calendarMonth > 11) {
+                CHART_CONFIG_STATE.calendarMonth = 0;
+                CHART_CONFIG_STATE.calendarYear += 1;
+            }
+            CHART_CONFIG_STATE.calendarSelectedIso = null;
+            renderCalendar();
+        });
+    }
+
+    if (todayBtn) {
+        todayBtn.addEventListener('click', () => {
+            const now = new Date();
+            CHART_CONFIG_STATE.calendarYear = now.getFullYear();
+            CHART_CONFIG_STATE.calendarMonth = now.getMonth();
+            CHART_CONFIG_STATE.calendarSelectedIso = formatIsoDate(now);
+            renderCalendar();
+        });
+    }
+
+    gridEl.addEventListener('click', event => {
+        const cell = event.target.closest('[data-cal-iso]');
+        if (!cell) return;
+        CHART_CONFIG_STATE.calendarSelectedIso = cell.getAttribute('data-cal-iso');
+        renderCalendar();
+    });
 }
 
 /**
@@ -752,6 +966,11 @@ function initChartConfigControls() {
         toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
         const card = popover.closest('.chart-container');
         if (card) card.classList.toggle('config-open', willOpen);
+
+        if (popoverId === 'mapFiltersPanel' && willOpen) {
+            const mapSearchEl = document.getElementById('mapSearchInput');
+            if (mapSearchEl) setTimeout(() => mapSearchEl.focus(), 40);
+        }
     });
 
     // Cerrar al hacer clic fuera o presionar Escape

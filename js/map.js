@@ -22,6 +22,7 @@ const MAP_STATE = {
         lng: CONFIG.MAP_CONFIG.companyOrigin.lng
     },
     filters: {
+        search: '',
         dateMin: '',
         dateMax: '',
         distMin: null,
@@ -216,7 +217,7 @@ async function processMissingGeocodes(missingEntries) {
 
     MAP_STATE.isGeocoding = false;
 
-    if (resolvedAny && DATA_STATE.activeTab === 'map') {
+    if (resolvedAny && DATA_STATE.activeTab === 'analytics') {
         renderMap({ preserveView: true, refreshOptions: false });
     }
 }
@@ -393,6 +394,7 @@ function ensureLeafletMap() {
 function countActiveMapFilters() {
     const f = MAP_STATE.filters;
     let count = 0;
+    if (f.search) count += 1;
     if (f.dateMin || f.dateMax) count += 1;
     if (f.distMin !== null || f.distMax !== null) count += 1;
     if (f.costMin !== null || f.costMax !== null) count += 1;
@@ -442,9 +444,11 @@ function syncDatePresetChips(groupName, dateMin, dateMax, explicitPreset = null)
  * Lee todos los filtros del DOM del mapa y vuelve a renderizar los marcadores
  */
 function applyMapFiltersFromUI(shouldFitBounds = false, datePreset = null) {
+    const searchEl = document.getElementById('mapSearchInput');
     const dateMinEl = document.getElementById('mapDateMin');
     const dateMaxEl = document.getElementById('mapDateMax');
 
+    MAP_STATE.filters.search = searchEl ? searchEl.value.trim().toLowerCase() : '';
     MAP_STATE.filters.dateMin = dateMinEl ? dateMinEl.value : '';
     MAP_STATE.filters.dateMax = dateMaxEl ? dateMaxEl.value : '';
     MAP_STATE.filters.distMin = parseOptionalNumberInput('mapDistMin');
@@ -629,9 +633,7 @@ function renderMap(options = {}) {
     renderOriginAndRings();
 
     const estimatedProjects = DATA_STATE.estimatedData || [];
-    const searchInput = document.getElementById('searchInput');
-    const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
-    const { dateMin, dateMax, distMin, distMax, costMin, costMax } = MAP_STATE.filters;
+    const { search, dateMin, dateMax, distMin, distMax, costMin, costMax } = MAP_STATE.filters;
     const minDate = parseDateBoundary(dateMin, false);
     const maxDate = parseDateBoundary(dateMax, true);
     const hasDateFilter = minDate !== null || maxDate !== null;
@@ -641,7 +643,7 @@ function renderMap(options = {}) {
     const visibleProjects = [];
 
     estimatedProjects.forEach(project => {
-        if (searchTerm && !(SEARCH_INDEX.get(project) || '').includes(searchTerm)) {
+        if (search && !(SEARCH_INDEX.get(project) || '').includes(search)) {
             return;
         }
 
@@ -746,6 +748,13 @@ function renderMap(options = {}) {
     MAP_STATE.lastVisibleCoords = visibleCoords;
     updateMapFilterBadge();
 
+    const subMapEl = document.getElementById('subMap');
+    if (subMapEl) {
+        const parts = [`${visibleProjects.length} ${t(visibleProjects.length === 1 ? 'popupProjectSingle' : 'popupProjectPlural')}`];
+        if (search) parts.push(`"${search}"`);
+        subMapEl.textContent = parts.join(' · ');
+    }
+
     if (!preserveView || !MAP_STATE.hasFittedInitialBounds) {
         fitMapToVisibleMarkers();
         MAP_STATE.hasFittedInitialBounds = true;
@@ -766,7 +775,7 @@ function invalidateProjectMap() {
         setTimeout(() => {
             if (MAP_STATE.map) MAP_STATE.map.invalidateSize();
         }, 320);
-    } else if (DATA_STATE.activeTab === 'map') {
+    } else if (DATA_STATE.activeTab === 'analytics') {
         renderMap({ preserveView: false, refreshOptions: true });
     }
 }
@@ -775,6 +784,7 @@ function invalidateProjectMap() {
  * Restablece todos los filtros del mapa a su estado inicial
  */
 function resetMapFilters() {
+    const searchEl = document.getElementById('mapSearchInput');
     const dateMinEl = document.getElementById('mapDateMin');
     const dateMaxEl = document.getElementById('mapDateMax');
     const distMinEl = document.getElementById('mapDistMin');
@@ -782,6 +792,7 @@ function resetMapFilters() {
     const costMinEl = document.getElementById('mapCostMin');
     const costMaxEl = document.getElementById('mapCostMax');
 
+    if (searchEl) searchEl.value = '';
     if (dateMinEl) dateMinEl.value = '';
     if (dateMaxEl) dateMaxEl.value = '';
     if (distMinEl) distMinEl.value = '';
@@ -871,7 +882,7 @@ function initMapControls() {
     if (MAP_STATE.controlsBound) return;
 
     const toggleBtn = document.getElementById('mapToggleFiltersBtn');
-    const drawer = document.getElementById('mapFiltersPanel');
+    const searchEl = document.getElementById('mapSearchInput');
     const dateMinEl = document.getElementById('mapDateMin');
     const dateMaxEl = document.getElementById('mapDateMax');
     const distMinEl = document.getElementById('mapDistMin');
@@ -915,16 +926,9 @@ function initMapControls() {
         }
     });
 
-    // Botón desplegable "Filtros" del mapa
-    if (toggleBtn && drawer) {
-        toggleBtn.addEventListener('click', () => {
-            const willOpen = drawer.hidden;
-            drawer.hidden = !willOpen;
-            toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-            setTimeout(() => {
-                if (MAP_STATE.map) MAP_STATE.map.invalidateSize();
-            }, 60);
-        });
+    if (searchEl) {
+        const debouncedMapSearch = debounce(() => applyMapFiltersFromUI(true), CONFIG.SEARCH_DEBOUNCE_MS);
+        searchEl.addEventListener('input', debouncedMapSearch);
     }
 
     [dateMinEl, dateMaxEl].forEach(input => {

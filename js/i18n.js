@@ -29,20 +29,23 @@ const TRANSLATIONS = {
         tabPending: 'En Estimación',
         tabEstimated: 'Estimados & Enviados',
         tabAnalytics: 'Estadísticas',
-        tabMap: 'Mapa',
         loading: 'Cargando datos...',
         loadMore: 'Cargar más proyectos',
         langToggleTitle: 'Cambiar idioma a Inglés',
         themeToLight: 'Cambiar a modo claro',
         themeToDark: 'Cambiar a modo oscuro',
 
-        // Stats & Charts
-        statPending: 'En Estimación',
-        statSubmitted: 'Enviados',
-        statTotal: 'Total',
-        statTotalValue: 'Volumen Enviado',
-        statAvgBid: 'Propuesta Prom.',
-        statAvgTurnaround: 'Tiempo Prom.',
+        // Stats, Calendar & Charts
+        calendarTitle: 'Almanaque de Proyectos',
+        calendarToday: 'Hoy',
+        calendarDueLabel: 'Vence (Estimación)',
+        calendarSubmittedLabel: 'Enviado',
+        calendarNoEvents: 'Sin fechas registradas este día',
+        calendarNoMonthEvents: 'Sin eventos este mes',
+        calendarPrevMonth: 'Mes anterior',
+        calendarNextMonth: 'Mes siguiente',
+        weekdaysShort: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'],
+        monthsFull: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
         statDaysUnit: '{days} d',
         chartTopGC: 'Top General Contractors',
         chartTimeline: 'Actividad Mensual de Envíos',
@@ -134,6 +137,8 @@ const TRANSLATIONS = {
 
         // Map section
         mapTitle: 'Mapa de Proyectos Enviados',
+        mapSearchLabel: 'Buscar en el mapa',
+        mapSearchPlaceholder: 'Proyecto, GC o dirección...',
         mapFitBounds: 'Ajustar vista',
         mapFullscreen: 'Pantalla completa',
         mapExitFullscreen: 'Salir de pantalla completa',
@@ -169,20 +174,23 @@ const TRANSLATIONS = {
         tabPending: 'In Estimation',
         tabEstimated: 'Estimated & Submitted',
         tabAnalytics: 'Statistics',
-        tabMap: 'Map',
         loading: 'Loading data...',
         loadMore: 'Load more projects',
         langToggleTitle: 'Switch language to Spanish',
         themeToLight: 'Switch to light mode',
         themeToDark: 'Switch to dark mode',
 
-        // Stats & Charts
-        statPending: 'In Estimation',
-        statSubmitted: 'Submitted',
-        statTotal: 'Total',
-        statTotalValue: 'Submitted Volume',
-        statAvgBid: 'Avg. Proposal',
-        statAvgTurnaround: 'Avg. Turnaround',
+        // Stats, Calendar & Charts
+        calendarTitle: 'Project Calendar',
+        calendarToday: 'Today',
+        calendarDueLabel: 'Bid Due Date',
+        calendarSubmittedLabel: 'Submitted',
+        calendarNoEvents: 'No project dates on this day',
+        calendarNoMonthEvents: 'No events this month',
+        calendarPrevMonth: 'Previous month',
+        calendarNextMonth: 'Next month',
+        weekdaysShort: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+        monthsFull: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
         statDaysUnit: '{days} d',
         chartTopGC: 'Top General Contractors',
         chartTimeline: 'Monthly Submission Activity',
@@ -274,6 +282,8 @@ const TRANSLATIONS = {
 
         // Map section
         mapTitle: 'Submitted Projects Map',
+        mapSearchLabel: 'Search on map',
+        mapSearchPlaceholder: 'Project, GC, or location...',
         mapFitBounds: 'Fit view',
         mapFullscreen: 'Fullscreen',
         mapExitFullscreen: 'Exit fullscreen',
@@ -530,14 +540,12 @@ function toggleLanguage() {
 
     applyTranslationsToDOM();
 
-    if (typeof updateHeaderStats === 'function') updateHeaderStats();
     if (typeof populateEstimatedFilterOptions === 'function') populateEstimatedFilterOptions();
     if (typeof updateEstimatedSummary === 'function') updateEstimatedSummary();
 
     DATA_STATE.dirtyTabs.pending = true;
     DATA_STATE.dirtyTabs.estimated = true;
     DATA_STATE.dirtyTabs.analytics = true;
-    DATA_STATE.dirtyTabs.map = true;
 
     if (typeof renderActiveTab === 'function') {
         renderActiveTab();
