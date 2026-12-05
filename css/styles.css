@@ -707,6 +707,10 @@ select:focus-visible {
     gap: 12px;
 }
 
+.filters-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .filter-group {
     display: flex;
     flex-direction: column;
@@ -1650,7 +1654,7 @@ body.map-fullscreen-open {
 /* Responsive */
 @media (max-width: 1120px) {
     .filters-grid,
-    .filters-grid-map {
+    .filters-grid-3 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
@@ -1667,7 +1671,7 @@ body.map-fullscreen-open {
     .cards-grid,
     .charts-section,
     .filters-grid,
-    .filters-grid-map {
+    .filters-grid-3 {
         grid-template-columns: 1fr;
     }
 

@@ -22,7 +22,6 @@ const MAP_STATE = {
         lng: CONFIG.MAP_CONFIG.companyOrigin.lng
     },
     filters: {
-        gc: '',
         dateMin: '',
         dateMax: '',
         distMin: null,
@@ -394,53 +393,10 @@ function ensureLeafletMap() {
 function countActiveMapFilters() {
     const f = MAP_STATE.filters;
     let count = 0;
-    if (f.gc) count += 1;
     if (f.dateMin || f.dateMax) count += 1;
     if (f.distMin !== null || f.distMax !== null) count += 1;
     if (f.costMin !== null || f.costMax !== null) count += 1;
     return count;
-}
-
-/**
- * Pobla el selector de General Contractors con los GCs de proyectos apostados
- */
-function populateMapContractorFilter() {
-    const gcSelect = document.getElementById('mapFilterGC');
-    if (!gcSelect) return;
-
-    const previousValue = MAP_STATE.filters.gc;
-    const counts = new Map();
-
-    DATA_STATE.estimatedData.forEach(project => {
-        const raw = project['General Contractor'];
-        const name = (typeof raw === 'string' ? raw.trim() : '') || t('unassigned');
-        counts.set(name, (counts.get(name) || 0) + 1);
-    });
-
-    const sortedGCs = Array.from(counts.entries()).sort((a, b) =>
-        a[0].localeCompare(b[0], 'en', { sensitivity: 'base' })
-    );
-
-    gcSelect.textContent = '';
-
-    const allOption = document.createElement('option');
-    allOption.value = '';
-    allOption.textContent = `${t('allGCs')} (${sortedGCs.length})`;
-    gcSelect.appendChild(allOption);
-
-    sortedGCs.forEach(([name, count]) => {
-        const option = document.createElement('option');
-        option.value = name;
-        option.textContent = `${name} (${count})`;
-        gcSelect.appendChild(option);
-    });
-
-    if (previousValue && counts.has(previousValue)) {
-        gcSelect.value = previousValue;
-    } else {
-        gcSelect.value = '';
-        MAP_STATE.filters.gc = '';
-    }
 }
 
 /**
@@ -486,11 +442,9 @@ function syncDatePresetChips(groupName, dateMin, dateMax, explicitPreset = null)
  * Lee todos los filtros del DOM del mapa y vuelve a renderizar los marcadores
  */
 function applyMapFiltersFromUI(shouldFitBounds = false, datePreset = null) {
-    const gcSelect = document.getElementById('mapFilterGC');
     const dateMinEl = document.getElementById('mapDateMin');
     const dateMaxEl = document.getElementById('mapDateMax');
 
-    MAP_STATE.filters.gc = gcSelect ? gcSelect.value : '';
     MAP_STATE.filters.dateMin = dateMinEl ? dateMinEl.value : '';
     MAP_STATE.filters.dateMax = dateMaxEl ? dateMaxEl.value : '';
     MAP_STATE.filters.distMin = parseOptionalNumberInput('mapDistMin');
@@ -662,10 +616,6 @@ function renderMap(options = {}) {
     hydrateGeocodeCache();
     initMapControls();
 
-    if (refreshOptions) {
-        populateMapContractorFilter();
-    }
-
     if (!ensureLeafletMap()) {
         return;
     }
@@ -681,7 +631,7 @@ function renderMap(options = {}) {
     const estimatedProjects = DATA_STATE.estimatedData || [];
     const searchInput = document.getElementById('searchInput');
     const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
-    const { gc, dateMin, dateMax, distMin, distMax, costMin, costMax } = MAP_STATE.filters;
+    const { dateMin, dateMax, distMin, distMax, costMin, costMax } = MAP_STATE.filters;
     const minDate = parseDateBoundary(dateMin, false);
     const maxDate = parseDateBoundary(dateMax, true);
     const hasDateFilter = minDate !== null || maxDate !== null;
@@ -710,14 +660,6 @@ function renderMap(options = {}) {
             if (!missingGeocodes.has(key)) {
                 missingGeocodes.set(key, { key, raw: cleanLocation });
             }
-            return;
-        }
-
-        const contractor = (typeof project['General Contractor'] === 'string'
-            ? project['General Contractor'].trim()
-            : '') || t('unassigned');
-
-        if (gc && contractor !== gc) {
             return;
         }
 
@@ -833,7 +775,6 @@ function invalidateProjectMap() {
  * Restablece todos los filtros del mapa a su estado inicial
  */
 function resetMapFilters() {
-    const gcSelect = document.getElementById('mapFilterGC');
     const dateMinEl = document.getElementById('mapDateMin');
     const dateMaxEl = document.getElementById('mapDateMax');
     const distMinEl = document.getElementById('mapDistMin');
@@ -841,7 +782,6 @@ function resetMapFilters() {
     const costMinEl = document.getElementById('mapCostMin');
     const costMaxEl = document.getElementById('mapCostMax');
 
-    if (gcSelect) gcSelect.value = '';
     if (dateMinEl) dateMinEl.value = '';
     if (dateMaxEl) dateMaxEl.value = '';
     if (distMinEl) distMinEl.value = '';
@@ -932,7 +872,6 @@ function initMapControls() {
 
     const toggleBtn = document.getElementById('mapToggleFiltersBtn');
     const drawer = document.getElementById('mapFiltersPanel');
-    const gcSelect = document.getElementById('mapFilterGC');
     const dateMinEl = document.getElementById('mapDateMin');
     const dateMaxEl = document.getElementById('mapDateMax');
     const distMinEl = document.getElementById('mapDistMin');
@@ -942,7 +881,7 @@ function initMapControls() {
     const fitBtn = document.getElementById('mapFitBoundsBtn');
     const resetBtn = document.getElementById('mapResetFiltersBtn');
 
-    if (!gcSelect) return;
+    if (!toggleBtn) return;
 
     MAP_STATE.controlsBound = true;
 
@@ -987,8 +926,6 @@ function initMapControls() {
             }, 60);
         });
     }
-
-    gcSelect.addEventListener('change', () => applyMapFiltersFromUI(true));
 
     [dateMinEl, dateMaxEl].forEach(input => {
         if (input) {
