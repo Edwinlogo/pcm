@@ -355,19 +355,266 @@
 
             <section id="analytics" class="tab-content" role="tabpanel" aria-labelledby="tab-analytics">
                 <div class="stats-in-analytics" id="analyticsStats"></div>
+
                 <div class="charts-section">
-                    <div class="chart-container">
-                        <h2 class="chart-title" data-i18n="chartTopGC">Top 10 - General Contractors</h2>
-                        <canvas id="topContractorsChart"></canvas>
-                    </div>
-                    <div class="chart-container">
-                        <h2 class="chart-title" data-i18n="chartTimeline">Proyectos enviados por mes</h2>
-                        <canvas id="timelineChart"></canvas>
-                    </div>
-                    <div class="chart-container full-width">
-                        <h2 class="chart-title" data-i18n="chartGCTimeline">Proyectos por GC al mes (Top 5)</h2>
-                        <canvas id="contractorTimelineChart"></canvas>
-                    </div>
+                    <!-- 1. Top General Contractors -->
+                    <article class="chart-container" data-chart-card="topContractors">
+                        <div class="chart-card-header">
+                            <div class="chart-heading">
+                                <h2 class="chart-title" data-i18n="chartTopGC">Top General Contractors</h2>
+                                <span class="chart-subtitle" id="subTopContractors"></span>
+                            </div>
+                            <div class="chart-config-wrap">
+                                <button type="button" class="chart-config-btn" data-chart-config-toggle="cfgTopContractors" title="Configurar gráfica" data-i18n-title="chartConfigTitle" aria-label="Configurar gráfica" data-i18n-aria="chartConfigTitle" aria-expanded="false" aria-controls="cfgTopContractors">
+                                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                                </button>
+                                <div class="chart-config-popover" id="cfgTopContractors" hidden>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgTopGCRange" class="filter-label" data-i18n="chartRangeLabel">Rango de tiempo</label>
+                                        <select id="cfgTopGCRange" class="compact-control">
+                                            <option value="all" data-i18n="rangeAll">Todo el historial</option>
+                                            <option value="this_year" data-i18n="rangeThisYear">Este año</option>
+                                            <option value="last_year" data-i18n="rangeLastYear">Año pasado</option>
+                                            <option value="90d" data-i18n="range90d">Últimos 90 días</option>
+                                            <option value="30d" data-i18n="range30d">Último mes</option>
+                                        </select>
+                                    </div>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgTopGCMetric" class="filter-label" data-i18n="chartMetricLabel">Métrica</label>
+                                        <select id="cfgTopGCMetric" class="compact-control">
+                                            <option value="count" data-i18n="metricCount">Cantidad de proyectos</option>
+                                            <option value="value" data-i18n="metricValue">Valor total (USD)</option>
+                                        </select>
+                                    </div>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgTopGCLimit" class="filter-label" data-i18n="chartTopNLabel">Mostrar</label>
+                                        <select id="cfgTopGCLimit" class="compact-control">
+                                            <option value="5">Top 5</option>
+                                            <option value="10" selected>Top 10</option>
+                                            <option value="15">Top 15</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="topContractorsChart"></canvas>
+                        </div>
+                    </article>
+
+                    <!-- 2. Actividad Mensual de Envíos -->
+                    <article class="chart-container" data-chart-card="timeline">
+                        <div class="chart-card-header">
+                            <div class="chart-heading">
+                                <h2 class="chart-title" data-i18n="chartTimeline">Actividad Mensual de Envíos</h2>
+                                <span class="chart-subtitle" id="subTimeline"></span>
+                            </div>
+                            <div class="chart-config-wrap">
+                                <button type="button" class="chart-config-btn" data-chart-config-toggle="cfgTimeline" title="Configurar gráfica" data-i18n-title="chartConfigTitle" aria-label="Configurar gráfica" data-i18n-aria="chartConfigTitle" aria-expanded="false" aria-controls="cfgTimeline">
+                                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                                </button>
+                                <div class="chart-config-popover" id="cfgTimeline" hidden>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgTimelineRange" class="filter-label" data-i18n="chartRangeLabel">Rango de tiempo</label>
+                                        <select id="cfgTimelineRange" class="compact-control">
+                                            <option value="all" data-i18n="rangeAll">Todo el historial</option>
+                                            <option value="12m" data-i18n="rangeLast12m">Últimos 12 meses</option>
+                                            <option value="this_year" data-i18n="rangeThisYear">Este año</option>
+                                            <option value="last_year" data-i18n="rangeLastYear">Año pasado</option>
+                                            <option value="6m" data-i18n="rangeLast6m">Últimos 6 meses</option>
+                                        </select>
+                                    </div>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgTimelineMetric" class="filter-label" data-i18n="chartMetricLabel">Métrica</label>
+                                        <select id="cfgTimelineMetric" class="compact-control">
+                                            <option value="count" data-i18n="metricCount">Cantidad de proyectos</option>
+                                            <option value="value" data-i18n="metricValue">Valor total (USD)</option>
+                                        </select>
+                                    </div>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgTimelineType" class="filter-label" data-i18n="chartTypeLabel">Visualización</label>
+                                        <select id="cfgTimelineType" class="compact-control">
+                                            <option value="line" data-i18n="typeLine">Línea</option>
+                                            <option value="bar" data-i18n="typeBar">Barras</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="timelineChart"></canvas>
+                        </div>
+                    </article>
+
+                    <!-- 3. Tendencia por GC al Mes -->
+                    <article class="chart-container" data-chart-card="gcTimeline">
+                        <div class="chart-card-header">
+                            <div class="chart-heading">
+                                <h2 class="chart-title" data-i18n="chartGCTimeline">Tendencia por GC al Mes</h2>
+                                <span class="chart-subtitle" id="subGCTimeline"></span>
+                            </div>
+                            <div class="chart-config-wrap">
+                                <button type="button" class="chart-config-btn" data-chart-config-toggle="cfgGCTimeline" title="Configurar gráfica" data-i18n-title="chartConfigTitle" aria-label="Configurar gráfica" data-i18n-aria="chartConfigTitle" aria-expanded="false" aria-controls="cfgGCTimeline">
+                                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                                </button>
+                                <div class="chart-config-popover" id="cfgGCTimeline" hidden>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgGCTimelineRange" class="filter-label" data-i18n="chartRangeLabel">Rango de tiempo</label>
+                                        <select id="cfgGCTimelineRange" class="compact-control">
+                                            <option value="all" data-i18n="rangeAll">Todo el historial</option>
+                                            <option value="12m" data-i18n="rangeLast12m">Últimos 12 meses</option>
+                                            <option value="this_year" data-i18n="rangeThisYear">Este año</option>
+                                            <option value="last_year" data-i18n="rangeLastYear">Año pasado</option>
+                                            <option value="6m" data-i18n="rangeLast6m">Últimos 6 meses</option>
+                                        </select>
+                                    </div>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgGCTimelineTop" class="filter-label" data-i18n="chartTopNLabel">Mostrar</label>
+                                        <select id="cfgGCTimelineTop" class="compact-control">
+                                            <option value="3">Top 3</option>
+                                            <option value="5" selected>Top 5</option>
+                                            <option value="7">Top 7</option>
+                                        </select>
+                                    </div>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgGCTimelineLayout" class="filter-label" data-i18n="chartLayoutLabel">Diseño</label>
+                                        <select id="cfgGCTimelineLayout" class="compact-control">
+                                            <option value="stacked" data-i18n="layoutStacked">Apilado</option>
+                                            <option value="grouped" data-i18n="layoutGrouped">Agrupado</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="contractorTimelineChart"></canvas>
+                        </div>
+                    </article>
+
+                    <!-- 4. Distribución por Valor de Propuesta -->
+                    <article class="chart-container" data-chart-card="valueDist">
+                        <div class="chart-card-header">
+                            <div class="chart-heading">
+                                <h2 class="chart-title" data-i18n="chartValueDist">Distribución por Valor</h2>
+                                <span class="chart-subtitle" id="subValueDist"></span>
+                            </div>
+                            <div class="chart-config-wrap">
+                                <button type="button" class="chart-config-btn" data-chart-config-toggle="cfgValueDist" title="Configurar gráfica" data-i18n-title="chartConfigTitle" aria-label="Configurar gráfica" data-i18n-aria="chartConfigTitle" aria-expanded="false" aria-controls="cfgValueDist">
+                                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                                </button>
+                                <div class="chart-config-popover" id="cfgValueDist" hidden>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgValueDistRange" class="filter-label" data-i18n="chartRangeLabel">Rango de tiempo</label>
+                                        <select id="cfgValueDistRange" class="compact-control">
+                                            <option value="all" data-i18n="rangeAll">Todo el historial</option>
+                                            <option value="this_year" data-i18n="rangeThisYear">Este año</option>
+                                            <option value="last_year" data-i18n="rangeLastYear">Año pasado</option>
+                                            <option value="90d" data-i18n="range90d">Últimos 90 días</option>
+                                            <option value="30d" data-i18n="range30d">Último mes</option>
+                                        </select>
+                                    </div>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgValueDistMetric" class="filter-label" data-i18n="chartMetricLabel">Métrica</label>
+                                        <select id="cfgValueDistMetric" class="compact-control">
+                                            <option value="count" data-i18n="metricCount">Cantidad de proyectos</option>
+                                            <option value="value" data-i18n="metricValue">Valor total (USD)</option>
+                                        </select>
+                                    </div>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgValueDistType" class="filter-label" data-i18n="chartTypeLabel">Visualización</label>
+                                        <select id="cfgValueDistType" class="compact-control">
+                                            <option value="doughnut" data-i18n="typeDoughnut">Dona</option>
+                                            <option value="bar" data-i18n="typeBar">Barras</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="valueDistChart"></canvas>
+                        </div>
+                    </article>
+
+                    <!-- 5. Alcance por Distancia -->
+                    <article class="chart-container" data-chart-card="distanceDist">
+                        <div class="chart-card-header">
+                            <div class="chart-heading">
+                                <h2 class="chart-title" data-i18n="chartDistanceDist">Alcance por Distancia</h2>
+                                <span class="chart-subtitle" id="subDistanceDist"></span>
+                            </div>
+                            <div class="chart-config-wrap">
+                                <button type="button" class="chart-config-btn" data-chart-config-toggle="cfgDistanceDist" title="Configurar gráfica" data-i18n-title="chartConfigTitle" aria-label="Configurar gráfica" data-i18n-aria="chartConfigTitle" aria-expanded="false" aria-controls="cfgDistanceDist">
+                                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                                </button>
+                                <div class="chart-config-popover" id="cfgDistanceDist" hidden>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgDistRange" class="filter-label" data-i18n="chartRangeLabel">Rango de tiempo</label>
+                                        <select id="cfgDistRange" class="compact-control">
+                                            <option value="all" data-i18n="rangeAll">Todo el historial</option>
+                                            <option value="this_year" data-i18n="rangeThisYear">Este año</option>
+                                            <option value="last_year" data-i18n="rangeLastYear">Año pasado</option>
+                                            <option value="90d" data-i18n="range90d">Últimos 90 días</option>
+                                            <option value="30d" data-i18n="range30d">Último mes</option>
+                                        </select>
+                                    </div>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgDistMetric" class="filter-label" data-i18n="chartMetricLabel">Métrica</label>
+                                        <select id="cfgDistMetric" class="compact-control">
+                                            <option value="count" data-i18n="metricCount">Cantidad de proyectos</option>
+                                            <option value="value" data-i18n="metricValue">Valor total (USD)</option>
+                                        </select>
+                                    </div>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgDistType" class="filter-label" data-i18n="chartTypeLabel">Visualización</label>
+                                        <select id="cfgDistType" class="compact-control">
+                                            <option value="bar" data-i18n="typeBar">Barras</option>
+                                            <option value="doughnut" data-i18n="typeDoughnut">Dona</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="distanceDistChart"></canvas>
+                        </div>
+                    </article>
+
+                    <!-- 6. Tiempo de Respuesta de Estimación -->
+                    <article class="chart-container" data-chart-card="turnaround">
+                        <div class="chart-card-header">
+                            <div class="chart-heading">
+                                <h2 class="chart-title" data-i18n="chartTurnaround">Tiempo de Respuesta</h2>
+                                <span class="chart-subtitle" id="subTurnaround"></span>
+                            </div>
+                            <div class="chart-config-wrap">
+                                <button type="button" class="chart-config-btn" data-chart-config-toggle="cfgTurnaround" title="Configurar gráfica" data-i18n-title="chartConfigTitle" aria-label="Configurar gráfica" data-i18n-aria="chartConfigTitle" aria-expanded="false" aria-controls="cfgTurnaround">
+                                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                                </button>
+                                <div class="chart-config-popover" id="cfgTurnaround" hidden>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgTurnaroundRange" class="filter-label" data-i18n="chartRangeLabel">Rango de tiempo</label>
+                                        <select id="cfgTurnaroundRange" class="compact-control">
+                                            <option value="all" data-i18n="rangeAll">Todo el historial</option>
+                                            <option value="12m" data-i18n="rangeLast12m">Últimos 12 meses</option>
+                                            <option value="this_year" data-i18n="rangeThisYear">Este año</option>
+                                            <option value="last_year" data-i18n="rangeLastYear">Año pasado</option>
+                                            <option value="6m" data-i18n="rangeLast6m">Últimos 6 meses</option>
+                                        </select>
+                                    </div>
+                                    <div class="chart-cfg-field">
+                                        <label for="cfgTurnaroundView" class="filter-label" data-i18n="chartViewLabel">Vista</label>
+                                        <select id="cfgTurnaroundView" class="compact-control">
+                                            <option value="distribution" data-i18n="viewDistribution">Distribución por rapidez</option>
+                                            <option value="monthly" data-i18n="viewMonthlyAvg">Promedio mensual (días)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="turnaroundChart"></canvas>
+                        </div>
+                    </article>
                 </div>
             </section>
 

@@ -362,7 +362,23 @@ function loadMoreEstimated() {
 }
 
 /**
- * Actualiza las estadísticas del panel de analítica
+ * Formatea moneda USD de forma compacta para KPIs y ejes ($154.5M, $350K)
+ */
+function formatCompactCurrency(amount) {
+    if (typeof amount !== 'number' || !Number.isFinite(amount)) return '—';
+    const abs = Math.abs(amount);
+    const sign = amount < 0 ? '-' : '';
+    if (abs >= 1000000) {
+        return `${sign}$${(abs / 1000000).toFixed(abs >= 10000000 ? 1 : 2)}M`;
+    }
+    if (abs >= 1000) {
+        return `${sign}$${Math.round(abs / 1000)}K`;
+    }
+    return `${sign}$${Math.round(abs)}`;
+}
+
+/**
+ * Actualiza las tarjetas KPI del panel de estadísticas
  */
 function updateHeaderStats() {
     const statsContainer = document.getElementById('analyticsStats');
@@ -370,11 +386,53 @@ function updateHeaderStats() {
 
     const pendingCount = DATA_STATE.pendingData.length;
     const estimatedCount = DATA_STATE.estimatedData.length;
-    const totalCount = pendingCount + estimatedCount;
+
+    let totalValue = 0;
+    let validCostCount = 0;
+    let totalTurnaroundDays = 0;
+    let validTurnaroundCount = 0;
+
+    DATA_STATE.estimatedData.forEach(project => {
+        const cost = parseProposalCost(getProjectCostRaw(project));
+        if (cost !== null && cost > 0) {
+            totalValue += cost;
+            validCostCount += 1;
+        }
+
+        const receiptDate = parseDate(project['Receipt'] || '');
+        const subDate = parseDate(getSubmissionDate(project));
+        if (receiptDate && subDate) {
+            const diffDays = (subDate.getTime() - receiptDate.getTime()) / 86400000;
+            if (diffDays >= 0 && diffDays <= 365) {
+                totalTurnaroundDays += diffDays;
+                validTurnaroundCount += 1;
+            }
+        }
+    });
+
+    const avgBid = validCostCount > 0 ? totalValue / validCostCount : null;
+    const avgDays = validTurnaroundCount > 0 ? (totalTurnaroundDays / validTurnaroundCount).toFixed(1) : null;
 
     statsContainer.innerHTML = `
-        <div class="stat-badge">${iconSvg('clock')}<span>${escapeHtml(t('statPending'))}: ${pendingCount}</span></div>
-        <div class="stat-badge">${iconSvg('checkCircle')}<span>${escapeHtml(t('statSubmitted'))}: ${estimatedCount}</span></div>
-        <div class="stat-badge">${iconSvg('layers')}<span>${escapeHtml(t('statTotal'))}: ${totalCount}</span></div>
+        <div class="kpi-card">
+            <span class="kpi-label">${iconSvg('clock', 'ui-icon-sm')}<span>${escapeHtml(t('statPending'))}</span></span>
+            <span class="kpi-value">${pendingCount}</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label">${iconSvg('checkCircle', 'ui-icon-sm')}<span>${escapeHtml(t('statSubmitted'))}</span></span>
+            <span class="kpi-value">${estimatedCount}</span>
+        </div>
+        <div class="kpi-card kpi-card-accent">
+            <span class="kpi-label">${iconSvg('dollar', 'ui-icon-sm')}<span>${escapeHtml(t('statTotalValue'))}</span></span>
+            <span class="kpi-value" title="${escapeHtml(formatCurrency(totalValue))}">${escapeHtml(formatCompactCurrency(totalValue))}</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label">${iconSvg('barChart', 'ui-icon-sm')}<span>${escapeHtml(t('statAvgBid'))}</span></span>
+            <span class="kpi-value" title="${avgBid !== null ? escapeHtml(formatCurrency(avgBid)) : '—'}">${avgBid !== null ? escapeHtml(formatCompactCurrency(avgBid)) : '—'}</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label">${iconSvg('calendar', 'ui-icon-sm')}<span>${escapeHtml(t('statAvgTurnaround'))}</span></span>
+            <span class="kpi-value">${avgDays !== null ? escapeHtml(t('statDaysUnit', { days: avgDays })) : '—'}</span>
+        </div>
     `;
 }
